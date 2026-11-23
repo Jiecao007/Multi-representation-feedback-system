@@ -46,9 +46,9 @@ for path in [EXPERIMENT/'.env',ROOT/'.env',ROOT/'experiments/sketch_to_interacti
     load_dotenv(path,override=False,interpolate=False)
 
 DIALOGUE_MODEL=os.getenv('DIALOGUE_MODEL',role_model('tutor'))
-DIALOGUE_EFFORT=os.getenv('DIALOGUE_EFFORT','low')
+DIALOGUE_EFFORT=os.getenv('DIALOGUE_EFFORT',role_effort('tutor'))
 FAST_DIALOGUE_MODEL=os.getenv('TUTOR_MODEL',os.getenv('FAST_DIALOGUE_MODEL',role_model('tutor')))
-FAST_DIALOGUE_EFFORT=os.getenv('FAST_DIALOGUE_EFFORT','low')
+FAST_DIALOGUE_EFFORT=os.getenv('FAST_DIALOGUE_EFFORT',role_effort('tutor'))
 TASK_GOAL_MODEL=os.getenv('TASK_GOAL_MODEL',FAST_DIALOGUE_MODEL)
 EVALUATION_MODEL=role_model('evaluation')
 TRANSFORMATION_MODEL=role_model('transformation')

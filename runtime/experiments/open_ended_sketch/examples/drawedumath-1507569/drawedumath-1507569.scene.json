@@ -1,0 +1,731 @@
+{
+  "title": "Graphing an inequality",
+  "summary": "A number line labeled 0 through 8, with a filled point at 5 and an arrow pointing to the right of that point.",
+  "representation": "Manual transcription of student mathematics marks onto an editable canvas.",
+  "objects": [
+    {
+      "id": "number_line",
+      "label": "Number-line baseline",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 28.0,
+        "y": 330.0,
+        "width": 937.0,
+        "height": 122.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 177.16115261472785,
+              "y": 131.14754098360655
+            },
+            {
+              "x": 343.64994663820704,
+              "y": 409.8360655737705
+            },
+            {
+              "x": 491.9957310565635,
+              "y": 180.327868852459
+            },
+            {
+              "x": 659.5517609391676,
+              "y": 295.08196721311475
+            },
+            {
+              "x": 826.0405549626468,
+              "y": 483.60655737704917
+            },
+            {
+              "x": 1000.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_0",
+      "label": "Tick near 0",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 66.0,
+        "y": 250.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_0",
+      "label": "Axis label 0",
+      "verbatim_text": "0",
+      "kind": "number label",
+      "bbox": {
+        "x": 50.0,
+        "y": 469.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "0",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_1",
+      "label": "Tick near 1",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 193.0,
+        "y": 250.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_1",
+      "label": "Axis label 1",
+      "verbatim_text": "1",
+      "kind": "number label",
+      "bbox": {
+        "x": 177.0,
+        "y": 469.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "1",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_2",
+      "label": "Tick near 2",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 341.0,
+        "y": 273.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_2",
+      "label": "Axis label 2",
+      "verbatim_text": "2",
+      "kind": "number label",
+      "bbox": {
+        "x": 325.0,
+        "y": 492.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "2",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_3",
+      "label": "Tick near 3",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 481.0,
+        "y": 273.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_3",
+      "label": "Axis label 3",
+      "verbatim_text": "3",
+      "kind": "number label",
+      "bbox": {
+        "x": 465.0,
+        "y": 492.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "3",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_4",
+      "label": "Tick near 4",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 568.0,
+        "y": 273.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_4",
+      "label": "Axis label 4",
+      "verbatim_text": "4",
+      "kind": "number label",
+      "bbox": {
+        "x": 552.0,
+        "y": 492.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "4",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_5",
+      "label": "Tick near 5",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 647.0,
+        "y": 273.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_5",
+      "label": "Axis label 5",
+      "verbatim_text": "5",
+      "kind": "number label",
+      "bbox": {
+        "x": 631.0,
+        "y": 492.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "5",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_6",
+      "label": "Tick near 6",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 728.0,
+        "y": 273.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_6",
+      "label": "Axis label 6",
+      "verbatim_text": "6",
+      "kind": "number label",
+      "bbox": {
+        "x": 712.0,
+        "y": 492.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "6",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_7",
+      "label": "Tick near 7",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 827.0,
+        "y": 292.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_7",
+      "label": "Axis label 7",
+      "verbatim_text": "7",
+      "kind": "number label",
+      "bbox": {
+        "x": 811.0,
+        "y": 511.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "7",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_8",
+      "label": "Tick near 8",
+      "verbatim_text": "",
+      "kind": "stroke",
+      "bbox": {
+        "x": 902.0,
+        "y": 292.0,
+        "width": 5.0,
+        "height": 203.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 600.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_8",
+      "label": "Axis label 8",
+      "verbatim_text": "8",
+      "kind": "number label",
+      "bbox": {
+        "x": 886.0,
+        "y": 511.0,
+        "width": 40.0,
+        "height": 110.0
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 100.0,
+              "y": 0.0
+            }
+          ],
+          "text": "8",
+          "filled": false,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    },
+    {
+      "id": "closed_point_at_5",
+      "label": "Filled point at the tick labeled 5",
+      "verbatim_text": "",
+      "kind": "dot",
+      "bbox": {
+        "x": 629.0,
+        "y": 282.5,
+        "width": 36.0,
+        "height": 145.0
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 1000.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#3f4650"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "Visible mark traced from the student response crop.",
+      "ambiguity": ""
+    }
+  ],
+  "relations": [
+    {
+      "id": "solution_ray",
+      "source": null,
+      "target": null,
+      "direction": "forward",
+      "points": [
+        {
+          "x": 647.0,
+          "y": 353.0
+        },
+        {
+          "x": 810.0,
+          "y": 311.0
+        },
+        {
+          "x": 965.0,
+          "y": 317.0
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 800.0,
+        "y": 265.0
+      },
+      "interpretation": "Student ray with the arrow tip on the right.",
+      "origin": "student",
+      "confidence": 1.0,
+      "evidence": "The visible arrow tip is to the right of the filled point.",
+      "ambiguity": "",
+      "color": "#3f4650"
+    }
+  ],
+  "uncertainties": [],
+  "omitted_details": [
+    "Paper ruling, shadows, and pen-stroke texture."
+  ],
+  "simulation_readiness": "qualitative_only",
+  "simulation_requirements": [],
+  "suggested_interactions": []
+}

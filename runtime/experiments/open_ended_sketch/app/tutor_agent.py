@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from agent_types import TutorRuntimeTurn
+from model_config import role_effort
 from prompt_templates import compile_prompt, input_context
 
 PROMPT = Path(__file__).resolve().parents[1] / 'prompts/feedback_tutor.md'
@@ -23,8 +24,8 @@ def select_examples(context):
 
 
 class TutorAgent:
-    def __init__(self, calls, model, effort='low'):
-        self.calls, self.model, self.effort = calls, model, effort
+    def __init__(self, calls, model, effort=None):
+        self.calls, self.model, self.effort = calls, model, effort or role_effort('tutor')
 
     def respond(self, context, question_image=None):
         context = input_context(context, ('learner_model', 'chat_history', 'task', 'student_response'))

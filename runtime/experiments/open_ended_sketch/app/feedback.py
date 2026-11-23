@@ -339,8 +339,8 @@ def _public(turn,state,trigger,evaluated,reply_focus):
             mechanism_condition=turn.mechanism_condition),
         revision_review=revision_review)
 
-def handle(data,client,artifact_root,model,question_image=None,dialogue_model='gpt-6-luna',dialogue_effort='low',
-           fast_dialogue_model=None,fast_dialogue_effort='low',engaging_voice=False,student_image=None,task_goal_model=None,
+def handle(data,client,artifact_root,model,question_image=None,dialogue_model='gpt-6-luna',dialogue_effort=None,
+           fast_dialogue_model=None,fast_dialogue_effort=None,engaging_voice=False,student_image=None,task_goal_model=None,
            on_tutor_text=None):
     trigger=data.get('trigger')
     if trigger not in TRIGGERS:

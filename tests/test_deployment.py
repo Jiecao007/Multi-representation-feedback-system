@@ -171,8 +171,8 @@ def frames(response):
 
 
 def initial(client):
-    payload=client.get('/api/examples/math-number-line').json()
-    return {'trigger':'submission','source_id':'math-number-line','scene':payload['scene'],'original_scene':payload['scene'],
+    payload=client.get('/api/examples/drawedumath-1507569').json()
+    return {'trigger':'submission','source_id':'drawedumath-1507569','scene':payload['scene'],'original_scene':payload['scene'],
             'task':payload['question']['text'],'question_image':payload['question']['image'],
             'explanation':'My first explanation.','message':'','goals':[],'edits':[],'_request_id':str(uuid.uuid4())}
 
@@ -189,7 +189,9 @@ def test_initial_chat_revision_and_server_recovery(setup):
     assert len(store.submissions)==1
     assert post(client,'/api/begin-revision',{'session_id':sid}).json()['edit_enabled']
     scene=deepcopy(data['scene']);scene['objects'][0]['bbox']['x']+=1
+    image=client.get('/api/examples/drawedumath-1507569').json()['original']
     reply=frames(post(client,'/api/feedback',{'trigger':'workspace-complete','session_id':sid,'scene':scene,
+                  'submission_image':image,'image_base_drawing_version':first['drawing_version'],
                   'explanation':'My revised explanation.','edits':[],'message':''}))
     assert len(store.submissions)==2
     assert store.submissions[0]['explanation']=='My first explanation.'
@@ -324,12 +326,11 @@ def test_name_login_legacy_upgrade_resume_and_same_name_isolation(setup):
 def test_annotated_evaluation_uses_current_image_and_restores_rubric(setup):
     client, store, _ = setup
     data = initial(client)
-    data['sub_kcs'] = [{'id':'direction', 'content':'Direction represents sign.',
-                        'checklist':[{'id':'check-1', 'content':'Show the direction.'}]}]
+    payload = client.get('/api/examples/drawedumath-1507569').json()
     first = frames(post(client, '/api/feedback', data))
     sid = first['session_id']
     assert first['evaluation'] == first['learner_model']
-    assert client.get('/api/resume-case').json()['state']['sub_kcs'] == data['sub_kcs']
+    assert client.get('/api/resume-case').json()['state']['sub_kcs'] == payload['sub_kcs']
     assert post(client, '/api/begin-revision', {'session_id': sid}).json()['edit_enabled']
     scene = deepcopy(data['scene'])
     scene['objects'][0]['bbox']['x'] += 1
@@ -409,14 +410,28 @@ def test_image_storage_roundtrip_and_deduplication(tmp_path):
     store.http.close()
 
 
-def test_portable_examples_and_unmodified_teaching_prompts():
-    entries=main.core.examples()
-    assert [e['id'] for e in entries]==['math-number-line','sketchjudge-ph007','sketchjudge-ph029-ans-02']
+def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):
+    client, store, _ = setup
+    monkeypatch.setattr(main.core, 'ARTIFACTS', store.directory)
+    cached = store.directory / 'upload_legacy_cache'
+    cached.mkdir()
+    (cached / 'payload.json').write_text(json.dumps({'scene': {'title': 'An earlier upload'}}))
+    entries=main.built_in_examples()
+    expected={'drawedumath-1507569':'1507569','drawedumath-1228910':'1228910',
+              'sketchjudge-ph029-ans-02':'PH_029','sketchjudge-ph007':'PH_007'}
+    assert [e['id'] for e in entries]==list(expected)
+    assert [e['id'] for e in client.get('/api/examples').json()]==list(expected)
+    assert client.get('/api/examples/math-number-line').status_code==404
+    assert client.get('/api/examples/upload_legacy_cache').status_code==404
     manifest=json.loads((HERE/'runtime_manifest.json').read_text())
     for entry in entries:
-        payload=main.core.read_payload(entry)
+        response=client.get('/api/examples/'+entry['id'])
+        assert response.status_code==200
+        payload=response.json()
         assert payload['original'].startswith('data:image/') and payload['scene']['objects']
+        assert payload['question']['id']==expected[entry['id']] and payload['sub_kcs']
         assert not Path(payload['record']['original_path']).is_absolute()
+    assert not (main.RUNTIME/'simulated_students').exists()
     for name,digest in manifest['source_sha256'].items():
         if name.startswith('prompts/'):
             assert hashlib.sha256((main.RUNTIME/name).read_bytes()).hexdigest()==digest

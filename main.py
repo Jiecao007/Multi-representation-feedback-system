@@ -51,7 +51,7 @@ async def lifespan(app):
             store.finish_request(commit['rid'], commit['sid'], commit['data'], commit['reply'], commit['state'])
             path.with_suffix('.synced').touch()
     manifest = json.loads((HERE / 'runtime_manifest.json').read_text())
-    for entry in core.examples():
+    for entry in built_in_examples():
         store.task(entry, example_payload(entry), manifest)
     yield
     store.close()
@@ -205,6 +205,10 @@ def owned(sid, pid):
     return row
 
 
+def built_in_examples():
+    return json.loads((RUNTIME / 'app/examples.json').read_text(encoding='utf-8'))
+
+
 def example_payload(entry):
     payload = core.read_payload(entry)
     if 'sub_kcs' in entry:
@@ -213,7 +217,7 @@ def example_payload(entry):
 
 
 def source_payload(source, pid):
-    entry = next((e for e in core.examples() if e['id'] == source), None)
+    entry = next((e for e in built_in_examples() if e['id'] == source), None)
     if entry:
         return example_payload(entry)
     owned(source, pid)
@@ -225,12 +229,15 @@ def source_payload(source, pid):
 
 @app.get('/api/examples')
 def examples():
-    return [{'id':e['id'], 'title':e['title']} for e in core.examples()]
+    return [{'id':e['id'], 'title':e['title']} for e in built_in_examples()]
 
 
 @app.get('/api/examples/{source}')
 def example(source: str, request: Request):
-    return source_payload(source, request.state.pid)
+    try:
+        return source_payload(source, request.state.pid)
+    except ValueError:
+        return JSONResponse({'error':'The drawing is unavailable.'}, status_code=404)
 
 
 @app.get('/api/cost-policy')

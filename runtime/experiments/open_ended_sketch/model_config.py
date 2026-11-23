@@ -45,6 +45,7 @@ BUDGET_MODEL_PRESETS = {
 for provider, assessment in (('openai', 'gpt-6.1-sol'), ('anthropic', 'claude-sonnet-5-5')):
     BUDGET_MODEL_PRESETS[provider].update(
         evaluation=assessment, initial_assessment=assessment, transformation=assessment)
+BUDGET_MODEL_PRESETS['openai'].update(evaluation='gpt-6.2-sol', learner='gpt-6.2-sol')
 # Compatibility for callers that explicitly imported the OpenAI budget mix.
 BUDGET_MODELS = BUDGET_MODEL_PRESETS['openai']
 MODEL_ENV = {
@@ -54,7 +55,7 @@ MODEL_ENV = {
     'knowledge_trace': 'KT_MODEL', 'learner': 'SIMULATED_STUDENT_MODEL',
 }
 ROLE_EFFORTS = {
-    'tutor': 'low', 'evaluation': 'high', 'transformation': 'high',
+    'tutor': 'medium', 'evaluation': 'high', 'transformation': 'high',
     'initial_assessment': 'high', 'knowledge_trace': 'high', 'learner': 'medium',
     'task_goal': 'low',
 }
@@ -74,8 +75,12 @@ def budget_models(provider):
     return dict(BUDGET_MODEL_PRESETS[provider])
 
 
+def default_role_efforts(provider):
+    return {**ROLE_EFFORTS, 'tutor': 'low' if provider == 'openai' else ROLE_EFFORTS['tutor']}
+
+
 def role_effort(role):
-    return os.getenv(ROLE_EFFORT_ENV[role]) or ROLE_EFFORTS[role]
+    return os.getenv(ROLE_EFFORT_ENV[role]) or default_role_efforts(API_PROVIDER)[role]
 
 
 def role_model(role):

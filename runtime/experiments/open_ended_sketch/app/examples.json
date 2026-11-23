@@ -1,13 +1,101 @@
 [
   {
-    "id": "math-number-line",
-    "title": "Math · Integer addition on a number line",
-    "run": "examples/math-number-line",
-    "sample": "math-number-line"
+    "id": "drawedumath-1507569",
+    "title": "Math · Graph x ≤ 5 on a number line",
+    "run": "examples/drawedumath-1507569",
+    "sample": "drawedumath-1507569",
+    "sub_kcs": [
+      {
+        "id": "KC1 · ineq",
+        "content": "A one-sided inequality is represented by a ray whose endpoint is included exactly when the boundary value satisfies the inequality.",
+        "checklist": [
+          {
+            "id": "1",
+            "content": "Draw a closed endpoint at 5."
+          },
+          {
+            "id": "2",
+            "content": "Draw a ray extending left from the endpoint to cover all numbers less than 5."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "drawedumath-1228910",
+    "title": "Math · Model 2/3 × 3/5 with a rectangle",
+    "run": "examples/drawedumath-1228910",
+    "sample": "drawedumath-1228910",
+    "sub_kcs": [
+      {
+        "id": "KC1 · fracof",
+        "content": "Taking a/b of a quantity means partitioning that quantity into b equal parts and taking a of them.",
+        "checklist": [
+          {
+            "id": "1",
+            "content": "Show 3/5 of the whole rectangle."
+          },
+          {
+            "id": "2",
+            "content": "Mark 2/3 of that portion."
+          }
+        ]
+      },
+      {
+        "id": "KC2 · fracarea",
+        "content": "A rectangle with fractional side lengths represents their product as a fraction of the area of the unit square.",
+        "checklist": [
+          {
+            "id": "3",
+            "content": "Show that the final region covers 6/15, or 2/5, of the whole rectangle."
+          },
+          {
+            "id": "4",
+            "content": "Write the matching equation (2/3) × (3/5) = 6/15, or use the equivalent result 2/5."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sketchjudge-ph029-ans-02",
+    "title": "Physics · Light paths in a dentist’s mirror (PH_029)",
+    "run": "examples/sketchjudge-ph029-ans-02",
+    "sample": "drawing",
+    "sub_kcs": [
+      {
+        "id": "KC1 · reflect",
+        "content": "Incident and reflected rays make equal angles with the normal, so either ray determines the direction of the other.",
+        "checklist": [
+          {
+            "id": "1",
+            "content": "Draw the incident segment from the tooth to a suitable point on the mirror."
+          },
+          {
+            "id": "2",
+            "content": "Draw the reflected segment from that point to the eye, making equal angles with the normal at the mirror."
+          }
+        ]
+      },
+      {
+        "id": "KC2 · view",
+        "content": "Light reaching an observer’s eye from an object seen in a mirror travels from the object and changes direction at the mirror.",
+        "checklist": [
+          {
+            "id": "3",
+            "content": "Point the incident arrow from tooth to mirror."
+          },
+          {
+            "id": "4",
+            "content": "Point the reflected arrow from mirror to eye."
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sketchjudge-ph007",
-    "title": "PH_007 · Parallel circuit design",
+    "title": "Physics · Measure total current in a parallel circuit (PH_007)",
     "run": "examples/sketchjudge-ph007",
     "sample": "PH_007_ans_02",
     "sub_kcs": [
@@ -42,42 +130,6 @@
           {
             "id": "4",
             "content": "Place A₂ in series in the common path so it carries the total current."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "sketchjudge-ph029-ans-02",
-    "title": "PH_029 · Plane mirror / ans_02",
-    "run": "examples/sketchjudge-ph029-ans-02",
-    "sample": "drawing",
-    "sub_kcs": [
-      {
-        "id": "KC1 · reflect",
-        "content": "Incident and reflected rays make equal angles with the normal, so either ray determines the direction of the other.",
-        "checklist": [
-          {
-            "id": "1",
-            "content": "Draw the incident segment from the tooth to a suitable point on the mirror."
-          },
-          {
-            "id": "2",
-            "content": "Draw the reflected segment from that point to the eye, making equal angles with the normal at the mirror."
-          }
-        ]
-      },
-      {
-        "id": "KC2 · view",
-        "content": "Light reaching an observer’s eye from an object seen in a mirror travels from the object and changes direction at the mirror.",
-        "checklist": [
-          {
-            "id": "3",
-            "content": "Point the incident arrow from tooth to mirror."
-          },
-          {
-            "id": "4",
-            "content": "Point the reflected arrow from mirror to eye."
           }
         ]
       }
