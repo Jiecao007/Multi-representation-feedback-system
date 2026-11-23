@@ -277,6 +277,22 @@ def test_access_code_cookie_and_tampering(setup,monkeypatch):
     assert not main.identity(token[:-1]+('0' if token[-1]!='0' else '1'))
 
 
+def test_native_login_and_logout_forms_keep_same_origin(setup):
+    client, store, _ = setup
+    assert client.get('/').headers['referrer-policy'] == 'same-origin'
+    assert post(client, '/logout', {}).status_code == 200
+    for path in ('/', '/login'):
+        assert 'Your name' in client.get(path).text
+        assert client.get(path).headers['referrer-policy'] == 'same-origin'
+    before = dict(store.participants)
+    for untrusted in ('null', 'https://other.example'):
+        rejected = client.post('/login', data={'name': 'Untrusted'}, headers={'Origin': untrusted})
+        assert rejected.status_code == 403
+    assert store.participants == before
+    sign_in(client, name='Same-origin participant')
+    assert client.get('/api/examples').status_code == 200
+
+
 def test_name_login_legacy_upgrade_resume_and_same_name_isolation(setup):
     client, store, _ = setup
     post(client, '/logout', {})
