@@ -51,6 +51,18 @@ def build_runtime(staged):
     split = fragment.index(marker)
     expression = fragment[len("$('save').onclick=()=>{const data="):split]
     text = text[:start] + 'function cloudCaseSnapshot(){return ' + expression + ';}\n' + text[start:]
+    # The hosted workspace opens the task picker. A saved session is opened
+    # by the Continue button or by reloading that session's own URL.
+    text = text.replace('async function resumeSavedCase(){', "async function resumeSavedCase(sessionId=''){")
+    text = text.replace("const response=await fetch('/api/resume-case');",
+                        "const query=sessionId?'?'+new URLSearchParams({session_id:sessionId}):'';\n"
+                        " const response=await fetch('/api/resume-case'+query);")
+    text = text.replace('try{await resumeSavedCase();}', 'try{await window.CloudPersistence.resumeFromLink();}')
+    text = text.replace('feedbackSession=response.session_id;',
+                        'feedbackSession=response.session_id;window.CloudPersistence.rememberSession(feedbackSession);')
+    text = text.replace("$('newSubmission').onclick=()=>{returnToDraft();stop();showScreen('submission');};",
+                        "$('newSubmission').onclick=async()=>{await window.CloudPersistence.flush();"
+                        "returnToDraft();stop();showScreen('submission');window.CloudPersistence.rememberSession('');};")
     text = text.replace('startWorkspace();', 'window.CloudPersistence?.start();\nstartWorkspace();')
     path.write_text(text)
     path = staged / 'app/index.html'
@@ -58,6 +70,13 @@ def build_runtime(staged):
     text = text.replace('<span class="workspace-tag">Learning workspace</span>',
                         '<form class="workspace-tag" id="signOut" data-participant="" action="/logout" method="post">'
                         '<button type="submit">Sign out</button></form>')
+    text = text.replace('<p>Explain your ideas, then explore them through feedback.</p>',
+                        '<p>Choose an example or upload your own drawing.</p>'
+                        '<button id="continueLastSession" hidden type="button">Continue last session</button>')
+    example = ('<label class="example-label" for="examples">Or try an example<select id="examples">'
+               '<option value="">Choose a drawing</option></select></label>')
+    assert text.count(example) == 1, 'Review the example selector before rebuilding.'
+    text = text.replace(example, '').replace('<h2>Task</h2>', '<h2>Task</h2>' + example.replace('Or try an example', 'Choose an example'))
     path.write_text(text)
     # The checked-in catalogue pins the approved drawings, rubric, and display titles.
     catalogue = json.loads((TARGET / 'app/examples.json').read_text())
@@ -73,7 +92,8 @@ def build_runtime(staged):
         'source': 'experiments/open_ended_sketch', 'source_sha256': hashes,
         'deployed_sha256': {str(p.relative_to(staged)):hashlib.sha256(p.read_bytes()).hexdigest()
                             for p in sorted(staged.rglob('*')) if p.is_file()},
-        'examples': list(EXAMPLES), 'patches': ['server-owned session id', 'browser autosave hook', 'workspace sign-out form'],
+        'examples': list(EXAMPLES), 'patches': ['server-owned session id', 'browser autosave hook',
+                                                'workspace sign-out form', 'explicit saved session recovery'],
         'teaching_prompts_modified': False, 'historical_outputs_modified': False,
     }
 

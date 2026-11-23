@@ -93,11 +93,19 @@ class Store:
                            returning id''', (pid, name), one=True)
         return str(row['id']) if row else None
 
+    def participant_name(self, pid):
+        row = self.query('select display_name from research.participants where id=%s', (pid,), one=True)
+        return row['display_name'] if row else None
+
     def task(self, entry, payload, manifest):
         self.query('''insert into research.tasks(id,title,payload,runtime_manifest) values(%s,%s,%s,%s)
                       on conflict(id) do update set title=excluded.title,payload=excluded.payload,
                       runtime_manifest=excluded.runtime_manifest,updated_at=now()''',
                    (entry['id'], entry['title'], Jsonb(self.pack(payload)), Jsonb(manifest)))
+
+    def saved_task(self, source_id):
+        row = self.query('select payload from research.tasks where id=%s', (source_id,), one=True)
+        return self.unpack(row['payload']) if row else None
 
     def create_session(self, sid, pid, source):
         self.query('insert into research.sessions(id,participant_id,source_id,runtime_manifest) values(%s,%s,%s,%s)',

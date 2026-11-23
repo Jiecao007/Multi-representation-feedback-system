@@ -17,6 +17,7 @@
     .sign-in-card input:focus-visible, .sign-in-card button:focus-visible {
       outline: 2px solid var(--purple); outline-offset: 3px; }
     .sign-in-card .primary { margin-top: 10px; min-height: 44px; }
+    .sign-in-card form + form { margin-top: 12px; }
     .sign-in-card [role="alert"] { color: #8b3040; margin: 0; }
   </style>
 </head>
@@ -24,7 +25,7 @@
   <main class="sign-in-page">
     <section class="sign-in-card" aria-labelledby="title">
       <h1 id="title">Draw to Explore</h1>
-      <p>Enter your name to open the feedback workspace.</p>
+      <p>Enter your name to choose a task or continue saved work.</p>
       <form method="post" action="/login" accept-charset="UTF-8">
         <!-- ERROR -->
         <label for="name">Your name</label>
@@ -32,6 +33,7 @@
         <!-- ACCESS_CODE -->
         <button type="submit" class="primary">Continue</button>
       </form>
+      <!-- SIGN_OUT -->
     </section>
   </main>
 </body>

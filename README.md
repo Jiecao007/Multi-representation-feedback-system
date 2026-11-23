@@ -2,6 +2,12 @@
 
 Draw to Explore gives learners feedback on open-ended math and science tasks. It connects a learner's submitted drawing, an editable on-screen diagram, and an optional written explanation. Learners discuss what their diagram shows with an AI tutor, revise it on the canvas, and get feedback on the new submission.
 
+## Enter the workspace
+
+Enter your name on the home page to open the example picker. You can choose one
+of the four examples, upload a drawing, or select **Continue last session**
+when work has been saved. Refreshing an open session restores that session.
+
 ## How feedback works
 
 1. **Submit a drawing.** Choose a built-in example or upload a drawing and provide the task text or a task figure. Add a written explanation if you wish, then select **Start feedback**. The system converts uploaded drawings into editable diagrams. Built-in examples load with diagrams already prepared.

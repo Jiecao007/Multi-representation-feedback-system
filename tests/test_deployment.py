@@ -32,6 +32,7 @@ class FakeStore:
         self.submissions = []
         self.messages = []
         self.participants = {}
+        self.tasks = {}
 
     def pack(self, value): return deepcopy(value)
     def unpack(self, value): return deepcopy(value)
@@ -40,6 +41,8 @@ class FakeStore:
             return None
         self.participants[pid] = name
         return pid
+    def participant_name(self, pid): return self.participants.get(pid)
+    def saved_task(self, source_id): return deepcopy(self.tasks.get(source_id))
     def lock(self, sid): return nullcontext()
     def create_session(self, sid, pid, source):
         self.sessions[sid] = dict(id=sid,participant_id=pid,source_id=source,state=None,browser_case=None,browser_sequence=0)
@@ -321,6 +324,53 @@ def test_name_login_legacy_upgrade_resume_and_same_name_isolation(setup):
         other.close()
     post(client, '/logout', {})
     assert client.get('/api/resume-case').status_code == 401
+
+
+def test_sign_in_opens_chooser_for_new_and_returning_participants(setup):
+    client, store, _ = setup
+    pid = main.identity(client.cookies.get('research_participant'))
+    assert 'Your name' in client.get('/').text
+    assert 'value="Offline participant"' in client.get('/login').text
+    assert 'id="continueLastSession" hidden' in client.get('/workspace').text
+    sid = frames(post(client, '/api/feedback', initial(client)))['session_id']
+
+    assert 'Your name' in client.get('/').text
+    location = sign_in(client).headers['location']
+    assert location == '/workspace'
+    chooser = client.get(location).text
+    assert 'Choose an example' in chooser
+    assert 'id="continueLastSession" type="button"' in chooser
+    assert 'id="feedbackScreen" class="feedback-screen" hidden' in chooser
+    assert main.identity(client.cookies.get('research_participant')) == pid
+    assert list(store.sessions) == [sid]
+    assert client.get('/api/resume-case').json()['state']['session_id'] == sid
+    sign_in(client, name='Different participant', status=400)
+    assert main.identity(client.cookies.get('research_participant')) == pid
+
+    post(client, '/logout', {})
+    assert 'Your name' in client.get('/workspace').text
+
+
+def test_exact_session_and_retired_example_remain_recoverable(setup, monkeypatch):
+    client, store, _ = setup
+    source = 'drawedumath-1507569'
+    payload = client.get('/api/examples/'+source).json()
+    first, second = [frames(post(client, '/api/feedback', initial(client)))['session_id'] for _ in range(2)]
+    store.tasks[source] = payload
+    catalogue = [entry for entry in main.built_in_examples() if entry['id'] != source]
+    monkeypatch.setattr(main, 'built_in_examples', lambda: catalogue)
+    assert client.get('/api/examples/'+source).status_code == 404
+    assert client.get('/api/resume-case').json()['state']['session_id'] == second
+    restored = client.get('/api/resume-case', params={'session_id':first}).json()
+    assert restored['state']['session_id'] == first
+    assert restored['payload'] == payload
+
+    stranger = TestClient(main.app)
+    try:
+        sign_in(stranger)
+        assert stranger.get('/api/resume-case', params={'session_id':first}).status_code == 404
+    finally:
+        stranger.close()
 
 
 def test_annotated_evaluation_uses_current_image_and_restores_rubric(setup):

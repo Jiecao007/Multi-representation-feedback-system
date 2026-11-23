@@ -19,6 +19,7 @@ from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 
 HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / '.env', override=False, interpolate=False)
@@ -85,11 +86,13 @@ def set_cookie(response, pid):
                         secure=os.getenv('COOKIE_SECURE', 'true').lower() == 'true', max_age=60*60*24*90)
 
 
-def login_response(*, error='', name='', status=200):
+def login_response(*, error='', name='', signed_in=False, status=200):
     code = ('<label for="access-code">Access code</label>'
             '<input id="access-code" name="code" type="password" required>') if os.getenv('DEMO_ACCESS_CODE') else ''
     markup = (HERE / 'login.html').read_text().replace('<!-- ACCESS_CODE -->', code)
     markup = markup.replace('<!-- ERROR -->', f'<p role="alert">{escape(error)}</p>' if error else '')
+    markup = markup.replace('<!-- SIGN_OUT -->', '<form method="post" action="/logout">'
+                            '<button type="submit">Sign out to enter a different name</button></form>' if signed_in else '')
     return HTMLResponse(markup.replace('value=""', f'value="{escape(name)}"'), status_code=status)
 
 
@@ -106,8 +109,8 @@ async def guard(request, call_next):
             return JSONResponse({'error':'Invalid request length.'}, status_code=400)
     pid = identity(request.cookies.get('research_participant'))
     request.state.pid = pid
-    if not pid and request.url.path not in {'/health','/login','/logout','/style.css'}:
-        response = (login_response() if request.url.path == '/' else
+    if not pid and request.url.path not in {'/','/health','/login','/logout','/style.css'}:
+        response = (RedirectResponse('/', status_code=303) if request.url.path in {'/workspace','/index.html'} else
                     JSONResponse({'error':'Enter your name on the home page to continue.'}, status_code=401))
     else:
         response = await call_next(request)
@@ -125,38 +128,47 @@ def health():
     return {'status':'ok'}
 
 
+@app.get('/')
 @app.get('/login')
 def login_page(request: Request):
-    return RedirectResponse('/', status_code=303) if request.state.pid else login_response()
+    pid = request.state.pid
+    name = store.participant_name(pid) if pid else None
+    return login_response(name=name or '', signed_in=bool(pid))
 
 
 @app.post('/login')
 async def login(request: Request):
-    if request.state.pid:
-        return RedirectResponse('/', status_code=303)
+    signed_in = bool(request.state.pid)
     raw = bytearray()
     async for chunk in request.stream():
         raw.extend(chunk)
         if len(raw) > 8192:
-            return login_response(error='The sign-in form is too large.', status=413)
+            return login_response(error='The sign-in form is too large.', signed_in=signed_in, status=413)
     try:
         values = parse_qs(raw.decode(), encoding='utf-8', errors='strict', max_num_fields=10)
     except ValueError:
-        return login_response(error='Enter your name again and try to continue.', status=400)
+        return login_response(error='Enter your name again and try to continue.', signed_in=signed_in, status=400)
     name = ' '.join(values.get('name', [''])[0].split())
     if not 1 <= len(name) <= 120 or any(unicodedata.category(char) == 'Cc' for char in name):
-        return login_response(error='Enter a name of up to 120 characters.', status=400)
+        return login_response(error='Enter a name of up to 120 characters.', signed_in=signed_in, status=400)
     code = os.getenv('DEMO_ACCESS_CODE', '')
     if code and not hmac.compare_digest(values.get('code', [''])[0].encode(), code.encode()):
-        return login_response(error='Access code not recognized.', name=name, status=403)
+        return login_response(error='Access code not recognized.', name=name, signed_in=signed_in, status=403)
     legacy_id = identity(request.cookies.get('research_participant'), legacy=True)
     try:
+        if signed_in:
+            existing = await run_in_threadpool(store.participant_name, request.state.pid)
+            if existing:
+                if existing == name:
+                    return RedirectResponse('/workspace', status_code=303)
+                return login_response(error='Use your saved name or sign out to enter a different name.',
+                                      name=existing, signed_in=True, status=400)
         pid = await run_in_threadpool(store.participant, legacy_id or str(uuid.uuid4()), name)
         if pid is None:
             pid = await run_in_threadpool(store.participant, str(uuid.uuid4()), name)
     except Exception:
-        return login_response(error='Your name could not be saved. Please try again.', name=name, status=503)
-    response = RedirectResponse('/', status_code=303)
+        return login_response(error='Your name could not be saved. Please try again.', name=name, signed_in=signed_in, status=503)
+    response = RedirectResponse('/workspace', status_code=303)
     set_cookie(response, pid)
     return response
 
@@ -379,7 +391,10 @@ async def revision(action: str, request: Request):
 
 @app.post('/api/browser-case')
 async def browser_case(request: Request):
-    data = await body(request)
+    try:
+        data = await body(request)
+    except ClientDisconnect:
+        return Response(status_code=400)
     def save():
         case = data['case']
         sid = case.get('feedback_session', '')
@@ -400,7 +415,10 @@ async def browser_case(request: Request):
 
 def recovery_bundle(row, pid):
     state = row['state']
-    payload = source_payload(state['source_id'], pid)
+    source = state['source_id']
+    # The session is already checked for ownership. Retired tasks stay available
+    # for recovery without adding them to the catalogue for new submissions.
+    payload = store.saved_task(source) or source_payload(source, pid)
     saved = row['browser_case']
     # If the browser never received the last committed reply, reconstruct from
     # server-authoritative requests instead of restoring an older transcript.
@@ -498,18 +516,28 @@ def job(sid: str, request: Request):
 
 
 @app.get('/api/resume-case')
-def resume(request: Request):
-    latest = store.latest(request.state.pid)
-    if not latest:
-        return Response(status_code=204)
-    return recovery_bundle(owned(latest['id'], request.state.pid), request.state.pid)
+def resume(request: Request, session_id: str | None = None):
+    pid = request.state.pid
+    if session_id is None:
+        latest = store.latest(pid)
+        if not latest:
+            return Response(status_code=204)
+        session_id = latest['id']
+    row = store.session(session_id, pid)
+    if not row or not row['state']:
+        return Response(status_code=404)
+    return recovery_bundle(row, pid)
 
 
-@app.get('/')
+@app.get('/workspace')
 @app.get('/index.html')
 def workspace(request: Request):
+    pid = request.state.pid
     markup = (RUNTIME / 'app/index.html').read_text()
-    return HTMLResponse(markup.replace('data-participant=""', f'data-participant="{request.state.pid}"'))
+    markup = markup.replace('data-participant=""', f'data-participant="{pid}"')
+    if store.latest(pid):
+        markup = markup.replace('id="continueLastSession" hidden', 'id="continueLastSession"')
+    return HTMLResponse(markup)
 
 
 @app.get('/{path:path}')

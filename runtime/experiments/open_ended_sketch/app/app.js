@@ -57,7 +57,7 @@ function showDiagramReference(ids,snapshot,drawingVersion,tone,action='highlight
  if(action==='trace'&&scene.relations.some(r=>ids.includes(r.id)&&['forward','backward','both'].includes(r.direction))){traceIds=new Set(ids);playing=true;$('play').textContent='Ⅱ Pause arrows';raf=requestAnimationFrame(animate);}
 }
 $('returnToDraft').onclick=returnToDraft;
-$('newSubmission').onclick=()=>{returnToDraft();stop();showScreen('submission');};
+$('newSubmission').onclick=async()=>{await window.CloudPersistence.flush();returnToDraft();stop();showScreen('submission');window.CloudPersistence.rememberSession('');};
 
 function displayName(o){return o?.label||o?.verbatim_text||'Drawing part';}
 function object(id){return scene?.objects.find(o=>o.id===id)}
@@ -435,7 +435,7 @@ const response=await FeedbackStream.request({...(submissionImage?{submission_ima
  streamPreview.querySelector('.message-text').textContent=partial;$('messages').scrollTop=$('messages').scrollHeight;
 });
 streamPreview?.remove();streamPreview=null;
-if(version!==revision)return;feedbackSession=response.session_id;if(trigger!=='message')committed=G.copy(candidate);if(studentBubble)studentBubble.interactionEntry.drawing_version=response.drawing_version;const turn={...response,trigger,student:text,revision_reason:revisionReason,submitted_snapshot:G.copy(candidate),at:new Date().toISOString()};feedbackTurns.push(turn);conversation.push({role:'user',content:text||trigger},{role:'assistant',content:response.content});updateFeedbackHeader(response);if(response.response_mode!=='dialogue')fit();feedbackMessage(response,candidate,trigger);$('chatStatus').textContent=awaitingRevisionReason?'Explain why your ideas changed.':response.stage==='complete'?'You can finish here or return with another question.':editEnabled?'Make your changes on the canvas, then select Review changes.':response.stage==='dialogue'?'Ask a further question, or finish here.':'Share your thinking about the diagram.';
+if(version!==revision)return;feedbackSession=response.session_id;window.CloudPersistence.rememberSession(feedbackSession);if(trigger!=='message')committed=G.copy(candidate);if(studentBubble)studentBubble.interactionEntry.drawing_version=response.drawing_version;const turn={...response,trigger,student:text,revision_reason:revisionReason,submitted_snapshot:G.copy(candidate),at:new Date().toISOString()};feedbackTurns.push(turn);conversation.push({role:'user',content:text||trigger},{role:'assistant',content:response.content});updateFeedbackHeader(response);if(response.response_mode!=='dialogue')fit();feedbackMessage(response,candidate,trigger);$('chatStatus').textContent=awaitingRevisionReason?'Explain why your ideas changed.':response.stage==='complete'?'You can finish here or return with another question.':editEnabled?'Make your changes on the canvas, then select Review changes.':response.stage==='dialogue'?'Ask a further question, or finish here.':'Share your thinking about the diagram.';
 }catch(e){if(version===revision){message(e.message,'assistant',true).interactionEntry.trigger=trigger;if(e.message.includes('session is unavailable')){feedbackSession='';committed=null;editEnabled=false;awaitingRevisionReason=false;}$('chatStatus').textContent='Your previous feedback is unchanged. Please retry.';if(text)$('chatInput').value=text;}}
 finally{streamPreview?.remove();chatBusy=false;updateDraft();buttons();}}
 async function chat(text,intent='dialogue'){if(!text.trim()||!feedbackSession)return;await requestFeedback('message',text,intent);}
@@ -462,13 +462,14 @@ function restoreSavedCase(bundle){
  $('questionContext').open=false;showScreen('feedback');fit();setView(false);draw();updateDraft();$('messages').scrollTop=$('messages').scrollHeight;
  $('chatStatus').textContent=awaitingRevisionReason?'Explain why your ideas changed.':'Your saved feedback and draft have been restored.';
 }
-async function resumeSavedCase(){
- const response=await fetch('/api/resume-case');if(response.status===204||response.status===404)return false;
+async function resumeSavedCase(sessionId=''){
+ const query=sessionId?'?'+new URLSearchParams({session_id:sessionId}):'';
+ const response=await fetch('/api/resume-case'+query);if(response.status===204||response.status===404)return false;
  if(!response.ok)throw Error('The saved case could not be restored.');restoreSavedCase(await response.json());return true;
 }
 async function startWorkspace(){
  showScreen('submission');uploadBusy=true;buttons();
- try{await resumeSavedCase();}catch(e){$('uploadStatus').textContent=e.message;}
+ try{await window.CloudPersistence.resumeFromLink();}catch(e){$('uploadStatus').textContent=e.message;}
  finally{uploadBusy=false;buttons();}
  try{const items=await refreshExamples(),requested=new URLSearchParams(location.search).get('example'),chosen=items.find(item=>item.id===requested);if(chosen&&!scene&&!uploadBusy){$('examples').value=chosen.id;await $('examples').onchange();}}
  catch(e){$('uploadStatus').textContent='The local service could not load the examples. '+e.message;}
