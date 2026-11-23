@@ -60,6 +60,21 @@ again in the group glyph. Group membership is spatial organization, NOT a flow o
 causal connection; do not invent member-to-group arrows. If no group is needed,
 members=[]. Keep parts and relationships visible even if you add a group.
 
+## Task-relevant marks
+Use the task to identify which visible marks carry the student's meaning. Keep
+the region boundaries, partitions, occupied cells, overlap, and written labels
+that determine how the representation is read. Simplify incidental pen texture.
+For fraction areas, grids, and other region-marking tasks, render each visibly
+shaded cell or bounded portion as its own editable object of kind
+`student_shading`, with a filled polygon or rect following the actual shaded
+extent. Use the editor's purple `#7354AA` for a single shading category,
+including pencil hatching and scribbled fills. Keep distinct categories visually
+distinguishable when colors, patterns, or overlap carry information. Keep the
+outline and dividers separate. When hatching marks a whole cell, fill that cell
+and omit the hatch strokes. When it marks only part of a cell, trace only that
+part. For example, one shaded column in a five-column fraction model yields one
+purple region, even if the task asks for three.
+
 ## Coordinates and glyphs
 All image-level coordinates use 0..1000 independently on both axes, with (0,0)
 at the TOP LEFT of the ENTIRE supplied image, including its blank margins. Never
@@ -71,7 +86,7 @@ Glyph points use 0..1000 LOCAL coordinates within that object's bbox. A polyline
 traces visible contour; a polygon closes a contour; rect/ellipse use two opposite
 corners; text uses one anchor and its exact visible text. Filled marks use
 filled=true. Set color to the approximate visible ink/fill color as #RRGGBB;
-use null if unclear. Do not introduce semantic colors absent from the source.
+use null if unclear. The shading convention above is the display-color exception.
 Use the same color field for relations. Use at most ~15 compact strokes per pictorial object and 2–12 points
 per stroke unless extra detail is essential. Reproduce distinguishing silhouette
 and parts rather than substituting stock icons or decorative illustrations.

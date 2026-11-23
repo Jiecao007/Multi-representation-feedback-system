@@ -1,77 +1,77 @@
 {
   "title": "Fraction multiplication with an area model",
-  "summary": "A hand-drawn rectangle divided into five columns, with dark hatching in the leftmost column.",
-  "representation": "Manual transcription of the visible outline, partitions, and ink.",
+  "summary": "A hand-drawn rectangle divided into five columns, with the first column shaded.",
+  "representation": "Manual transcription of the outline and partitions with the shaded first column as one editable region.",
   "objects": [
     {
       "id": "first_column_shading",
-      "label": "Dark hatching in the leftmost column",
+      "label": "Shaded first column",
       "verbatim_text": "",
-      "kind": "shading",
+      "kind": "student_shading",
       "bbox": {
-        "x": 155.0,
-        "y": 143.67816091954023,
-        "width": 175.0,
-        "height": 425.28735632183907
+        "x": 145.0,
+        "y": 146.55172413793105,
+        "width": 217.5,
+        "height": 439.6551724137931
       },
       "glyph": [
         {
           "kind": "polygon",
           "points": [
             {
-              "x": 0.0,
-              "y": 898.6486486486486
-            },
-            {
-              "x": 0.0,
-              "y": 344.5945945945946
-            },
-            {
-              "x": 85.71428571428571,
-              "y": 128.37837837837836
-            },
-            {
-              "x": 285.7142857142857,
-              "y": 33.78378378378378
-            },
-            {
-              "x": 571.4285714285714,
+              "x": 149.42528735632186,
               "y": 0.0
             },
             {
               "x": 1000.0,
-              "y": 67.56756756756756
+              "y": 0.0
             },
             {
-              "x": 900.0,
-              "y": 283.78378378378375
+              "x": 908.0459770114943,
+              "y": 196.078431372549
             },
             {
-              "x": 857.1428571428571,
-              "y": 601.3513513513514
+              "x": 804.5977011494253,
+              "y": 496.73202614379085
             },
             {
-              "x": 885.7142857142857,
-              "y": 959.4594594594595
+              "x": 850.5747126436781,
+              "y": 803.921568627451
             },
             {
-              "x": 414.28571428571433,
+              "x": 874.5977011494253,
+              "y": 964.5751633986929
+            },
+            {
+              "x": 402.2988505747127,
+              "y": 973.8562091503268
+            },
+            {
+              "x": 0.0,
               "y": 1000.0
             },
             {
-              "x": 114.28571428571428,
-              "y": 959.4594594594595
+              "x": 45.97701149425287,
+              "y": 784.313725490196
+            },
+            {
+              "x": 57.47126436781609,
+              "y": 379.0849673202614
+            },
+            {
+              "x": 103.44827586206897,
+              "y": 117.6470588235294
             }
           ],
           "text": "",
           "filled": true,
-          "color": "#826456"
+          "color": "#7354aa"
         }
       ],
       "members": [],
       "origin": "student",
       "confidence": 1.0,
-      "evidence": "Visible mark transcribed from the archived student response.",
+      "evidence": "Dark hatching marks the first of the five drawn columns.",
       "ambiguity": ""
     },
     {
@@ -362,93 +362,6 @@
       "ambiguity": ""
     },
     {
-      "id": "hatching_strokes",
-      "label": "Dark diagonal strokes inside the leftmost column",
-      "verbatim_text": "",
-      "kind": "stroke",
-      "bbox": {
-        "x": 160.0,
-        "y": 80.45977011494253,
-        "width": 155.0,
-        "height": 485.632183908046
-      },
-      "glyph": [
-        {
-          "kind": "polyline",
-          "points": [
-            {
-              "x": 161.29032258064515,
-              "y": 964.4970414201184
-            },
-            {
-              "x": 0.0,
-              "y": 739.6449704142012
-            },
-            {
-              "x": 112.90322580645162,
-              "y": 455.6213017751479
-            },
-            {
-              "x": 338.7096774193548,
-              "y": 189.3491124260355
-            },
-            {
-              "x": 612.9032258064516,
-              "y": 0.0
-            },
-            {
-              "x": 370.9677419354839,
-              "y": 289.94082840236683
-            },
-            {
-              "x": 209.67741935483872,
-              "y": 627.2189349112426
-            },
-            {
-              "x": 209.67741935483872,
-              "y": 958.5798816568048
-            },
-            {
-              "x": 290.32258064516134,
-              "y": 828.4023668639053
-            },
-            {
-              "x": 403.22580645161287,
-              "y": 544.3786982248521
-            },
-            {
-              "x": 709.6774193548388,
-              "y": 266.27218934911247
-            },
-            {
-              "x": 983.8709677419355,
-              "y": 177.51479289940826
-            },
-            {
-              "x": 1000.0,
-              "y": 396.44970414201185
-            },
-            {
-              "x": 887.0967741935484,
-              "y": 733.7278106508876
-            },
-            {
-              "x": 919.3548387096773,
-              "y": 1000.0
-            }
-          ],
-          "text": "",
-          "filled": false,
-          "color": "#362823"
-        }
-      ],
-      "members": [],
-      "origin": "student",
-      "confidence": 1.0,
-      "evidence": "Visible mark transcribed from the archived student response.",
-      "ambiguity": ""
-    },
-    {
       "id": "isolated_ink",
       "label": "Isolated ink mark below the rectangle",
       "verbatim_text": "",
@@ -499,7 +412,7 @@
   "relations": [],
   "uncertainties": [],
   "omitted_details": [
-    "Paper background and handwriting texture."
+    "Paper background and individual hatch strokes represented by the first-column fill."
   ],
   "simulation_readiness": "qualitative_only",
   "simulation_requirements": [],

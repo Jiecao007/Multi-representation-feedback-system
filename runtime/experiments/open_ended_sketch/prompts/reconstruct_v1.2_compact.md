@@ -23,6 +23,21 @@ items are student marks even when they copy the scaffold. When provenance is
 unclear, use uncertain. Do not fill absent student marks from the question image,
 copy cleaner question geometry, or solve the task in place of the student.
 
+## Task-relevant marks
+Use the task to identify which visible marks carry the student's meaning. Keep
+the region boundaries, partitions, occupied cells, overlap, and written labels
+that determine how the representation is read. Simplify incidental pen texture.
+For fraction areas, grids, and other region-marking tasks, render each visibly
+shaded cell or bounded portion as its own editable object of kind
+`student_shading`, with a filled polygon or rect following the actual shaded
+extent. Use the editor's purple `#7354AA` for a single shading category,
+including pencil hatching and scribbled fills. Keep distinct categories visually
+distinguishable when colors, patterns, or overlap carry information. Keep the
+outline and dividers separate. When hatching marks a whole cell, fill that cell
+and omit the hatch strokes. When it marks only part of a cell, trace only that
+part. For example, one shaded column in a five-column fraction model yields one
+purple region, even if the task asks for three.
+
 ## Compact schema
 IDs are short unique references: o1, o2… for objects and r1, r2… for relations.
 Use integer coordinates whenever possible. Every p is a FLAT array
@@ -35,7 +50,8 @@ Objects:
   x/y is top-left; width/height positive; x+width and y+height must be <=1000.
 - g: glyph strokes, with k (polyline, polygon, ellipse, rect, text),
   p (flat coordinates LOCAL to this object's box), t (visible text or empty),
-  f (filled boolean), c (source color #RRGGBB or null).
+  f (filled boolean), c (display color #RRGGBB or null; use source color outside
+  the shading convention above).
   Rect/ellipse use two opposite corners; text uses one anchor; polygon >=3 points.
 - m: child IDs for an optional group; otherwise []. Group g MUST be empty,
   b encloses its children, o=uncertain; never duplicate child strokes in a group.
