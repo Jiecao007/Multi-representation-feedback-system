@@ -1,0 +1,1159 @@
+{
+  "title": "PH_029 · Plane mirror / ans_02",
+  "summary": "Faithful tracing of the submitted drawing.",
+  "representation": "Manually traced editable marks; preserve submitted geometry, topology and arrow directions.",
+  "objects": [
+    {
+      "id": "mirror",
+      "label": "Sloping hatched mirror",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 186.63594470046084,
+        "y": 245.33333333333331,
+        "width": 760.36866359447,
+        "height": 504.88888888888886
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 929.5775
+            },
+            {
+              "x": 1000.0,
+              "y": 0.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 15.1515,
+              "y": 915.493
+            },
+            {
+              "x": 6.0606,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 45.4545,
+              "y": 887.3239
+            },
+            {
+              "x": 36.3636,
+              "y": 971.831
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 75.7576,
+              "y": 859.1549
+            },
+            {
+              "x": 66.6667,
+              "y": 943.662
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 106.0606,
+              "y": 830.9859
+            },
+            {
+              "x": 96.9697,
+              "y": 915.493
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 136.3636,
+              "y": 802.8169
+            },
+            {
+              "x": 127.2727,
+              "y": 887.3239
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 166.6667,
+              "y": 774.6479
+            },
+            {
+              "x": 157.5758,
+              "y": 859.1549
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 196.9697,
+              "y": 746.4789
+            },
+            {
+              "x": 187.8788,
+              "y": 830.9859
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 227.2727,
+              "y": 718.3099
+            },
+            {
+              "x": 218.1818,
+              "y": 802.8169
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 257.5758,
+              "y": 690.1408
+            },
+            {
+              "x": 248.4848,
+              "y": 774.6479
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 287.8788,
+              "y": 661.9718
+            },
+            {
+              "x": 278.7879,
+              "y": 746.4789
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 318.1818,
+              "y": 633.8028
+            },
+            {
+              "x": 309.0909,
+              "y": 718.3099
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 348.4848,
+              "y": 605.6338
+            },
+            {
+              "x": 339.3939,
+              "y": 690.1408
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 378.7879,
+              "y": 577.4648
+            },
+            {
+              "x": 369.697,
+              "y": 661.9718
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 409.0909,
+              "y": 549.2958
+            },
+            {
+              "x": 400.0,
+              "y": 633.8028
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 439.3939,
+              "y": 521.1268
+            },
+            {
+              "x": 430.303,
+              "y": 605.6338
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 469.697,
+              "y": 492.9577
+            },
+            {
+              "x": 460.6061,
+              "y": 577.4648
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 500.0,
+              "y": 464.7887
+            },
+            {
+              "x": 490.9091,
+              "y": 549.2958
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 530.303,
+              "y": 436.6197
+            },
+            {
+              "x": 521.2121,
+              "y": 521.1268
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 560.6061,
+              "y": 408.4507
+            },
+            {
+              "x": 551.5152,
+              "y": 492.9577
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 590.9091,
+              "y": 380.2817
+            },
+            {
+              "x": 581.8182,
+              "y": 464.7887
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 621.2121,
+              "y": 352.1127
+            },
+            {
+              "x": 612.1212,
+              "y": 436.6197
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 651.5152,
+              "y": 323.9437
+            },
+            {
+              "x": 642.4242,
+              "y": 408.4507
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 681.8182,
+              "y": 295.7746
+            },
+            {
+              "x": 672.7273,
+              "y": 380.2817
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 712.1212,
+              "y": 267.6056
+            },
+            {
+              "x": 703.0303,
+              "y": 352.1127
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 742.4242,
+              "y": 239.4366
+            },
+            {
+              "x": 733.3333,
+              "y": 323.9437
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 772.7273,
+              "y": 211.2676
+            },
+            {
+              "x": 763.6364,
+              "y": 295.7746
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 803.0303,
+              "y": 183.0986
+            },
+            {
+              "x": 793.9394,
+              "y": 267.6056
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 833.3333,
+              "y": 154.9296
+            },
+            {
+              "x": 824.2424,
+              "y": 239.4366
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 863.6364,
+              "y": 126.7606
+            },
+            {
+              "x": 854.5455,
+              "y": 211.2676
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 893.9394,
+              "y": 98.5915
+            },
+            {
+              "x": 884.8485,
+              "y": 183.0986
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 924.2424,
+              "y": 70.4225
+            },
+            {
+              "x": 915.1515,
+              "y": 154.9296
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 954.5455,
+              "y": 42.2535
+            },
+            {
+              "x": 945.4545,
+              "y": 126.7606
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "eye",
+      "label": "Eye and marked observation point",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 87.55760368663594,
+        "y": 210.66666666666666,
+        "width": 82.94930875576037,
+        "height": 56.0
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 1000.0
+            },
+            {
+              "x": 305.5556,
+              "y": 238.0952
+            },
+            {
+              "x": 638.8889,
+              "y": 0.0
+            },
+            {
+              "x": 750.0,
+              "y": 857.1429
+            },
+            {
+              "x": 0.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 333.3333,
+              "y": 190.4762
+            },
+            {
+              "x": 583.3333,
+              "y": 809.5238
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#333333"
+        },
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 805.5556,
+              "y": 190.4762
+            },
+            {
+              "x": 1000.0,
+              "y": 523.8095
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "teeth_point",
+      "label": "Marked teeth point",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 612.9032258064516,
+        "y": 82.66666666666667,
+        "width": 18.433179723502302,
+        "height": 32.0
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 1000.0,
+              "y": 666.6667
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "teeth_label",
+      "label": "Teeth",
+      "verbatim_text": "Teeth",
+      "kind": "text",
+      "bbox": {
+        "x": 698.1566820276498,
+        "y": 157.33333333333331,
+        "width": 138.2488479262673,
+        "height": 58.666666666666664
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 1000.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "Teeth",
+          "filled": false,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "figure_label",
+      "label": "B",
+      "verbatim_text": "B",
+      "kind": "text",
+      "bbox": {
+        "x": 493.0875576036866,
+        "y": 744.0,
+        "width": 27.64976958525346,
+        "height": 58.666666666666664
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 1000.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "B",
+          "filled": false,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "lower_point",
+      "label": "Lower marked point",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 516.1290322580645,
+        "y": 973.3333333333334,
+        "width": 18.433179723502302,
+        "height": 26.666666666666668
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 1000.0,
+              "y": 800.0
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "dashed_left",
+      "label": "Submitted dashed construction line",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 193.54838709677418,
+        "y": 293.3333333333333,
+        "width": 313.7378392217102,
+        "height": 652.0444444444446
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            },
+            {
+              "x": 73.0012,
+              "y": 73.0012
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 115.8749,
+              "y": 115.8749
+            },
+            {
+              "x": 188.876,
+              "y": 188.876
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 231.7497,
+              "y": 231.7497
+            },
+            {
+              "x": 304.7509,
+              "y": 304.7509
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 347.6246,
+              "y": 347.6246
+            },
+            {
+              "x": 420.6257,
+              "y": 420.6257
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 463.4994,
+              "y": 463.4994
+            },
+            {
+              "x": 536.5006,
+              "y": 536.5006
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 579.3743,
+              "y": 579.3743
+            },
+            {
+              "x": 652.3754,
+              "y": 652.3754
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 695.2491,
+              "y": 695.2491
+            },
+            {
+              "x": 768.2503,
+              "y": 768.2503
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 811.124,
+              "y": 811.124
+            },
+            {
+              "x": 884.1251,
+              "y": 884.1251
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 926.9988,
+              "y": 926.9988
+            },
+            {
+              "x": 1000.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "dashed_right",
+      "label": "Submitted dashed construction line",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 528.1874039938557,
+        "y": 490.66666666666663,
+        "width": 43.24116743471579,
+        "height": 437.88888888888897
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 1000.0,
+              "y": 0.0
+            },
+            {
+              "x": 888.0995,
+              "y": 111.9005
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 822.3801,
+              "y": 177.6199
+            },
+            {
+              "x": 710.4796,
+              "y": 289.5204
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 644.7602,
+              "y": 355.2398
+            },
+            {
+              "x": 532.8597,
+              "y": 467.1403
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 467.1403,
+              "y": 532.8597
+            },
+            {
+              "x": 355.2398,
+              "y": 644.7602
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 289.5204,
+              "y": 710.4796
+            },
+            {
+              "x": 177.6199,
+              "y": 822.3801
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 111.9005,
+              "y": 888.0995
+            },
+            {
+              "x": 0.0,
+              "y": 1000.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    },
+    {
+      "id": "right_angle_mark",
+      "label": "Small right-angle mark",
+      "verbatim_text": "",
+      "kind": "visible drawing marks",
+      "bbox": {
+        "x": 297.2350230414746,
+        "y": 576.0,
+        "width": 43.77880184331797,
+        "height": 45.333333333333336
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 315.7895,
+              "y": 1000.0
+            },
+            {
+              "x": 0.0,
+              "y": 411.7647
+            },
+            {
+              "x": 631.5789,
+              "y": 0.0
+            },
+            {
+              "x": 1000.0,
+              "y": 588.2353
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#333333"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png; geometric marks only.",
+      "ambiguity": ""
+    }
+  ],
+  "relations": [
+    {
+      "id": "ray_eye_to_mirror",
+      "source": "eye",
+      "target": "mirror",
+      "direction": "forward",
+      "points": [
+        {
+          "x": 165.8986,
+          "y": 232.0
+        },
+        {
+          "x": 576.0369,
+          "y": 461.3333
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 165.8986,
+        "y": 232.0
+      },
+      "interpretation": "Visible submitted stroke path.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png.",
+      "ambiguity": "",
+      "color": "#333333"
+    },
+    {
+      "id": "ray_mirror_to_teeth",
+      "source": "mirror",
+      "target": "teeth_point",
+      "direction": "forward",
+      "points": [
+        {
+          "x": 576.0369,
+          "y": 461.3333
+        },
+        {
+          "x": 622.1198,
+          "y": 96.0
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 576.0369,
+        "y": 461.3333
+      },
+      "interpretation": "Visible submitted stroke path.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced from the archived student.png.",
+      "ambiguity": "",
+      "color": "#333333"
+    }
+  ],
+  "uncertainties": [],
+  "omitted_details": [
+    "Notebook ruling, paper texture and fine handwriting variations are simplified."
+  ],
+  "simulation_readiness": "qualitative_only",
+  "simulation_requirements": [],
+  "suggested_interactions": [
+    "Inspect and edit the submitted marks."
+  ]
+}

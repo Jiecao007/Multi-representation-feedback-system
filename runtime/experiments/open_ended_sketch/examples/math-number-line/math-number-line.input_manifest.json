@@ -1,0 +1,27 @@
+{
+  "id": "math-number-line",
+  "filename": "student-response.png",
+  "original_path": "student.png",
+  "width": 490,
+  "height": 156,
+  "sha256": "d8dd5f81c0ef6a9f47864fc07fa674ecf6ffe93674c0009c46592dd2f79a6c28",
+  "task": "A) David and Victoria are playing the Integer Card Game. David drew three cards, −6, 12, and −4.\nWhat is the sum of the cards in his hand?\nB) Model your answer on a number line.",
+  "question_id": "712487",
+  "question_image_path": "question.png",
+  "source_composite_path": "data/test-data/math-number-line.jpeg",
+  "source_sha256": "8288cd2ac50d295604134062856a3117e2aafc6bcfa73c855ba315cdf9859309",
+  "student_crop_box": [
+    984,
+    100,
+    1474,
+    256
+  ],
+  "question_crop_box": [
+    0,
+    0,
+    972,
+    698
+  ],
+  "preprocessing": "Deterministic PIL crops from the unmodified composite; no generative editing or model API.",
+  "source_path": "data/test-data/math-number-line.jpeg"
+}

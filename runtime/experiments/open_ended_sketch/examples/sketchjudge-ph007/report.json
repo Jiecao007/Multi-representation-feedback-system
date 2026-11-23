@@ -1,0 +1,10 @@
+[
+  {
+    "id": "PH_007_ans_02",
+    "model": "manual tracing",
+    "profile": "curated",
+    "reconstruction_method": "Local manual tracing of the existing dataset image; no model API used.",
+    "source_image": "PH_007_ans_02.png",
+    "curated_on": "2026-10-07"
+  }
+]

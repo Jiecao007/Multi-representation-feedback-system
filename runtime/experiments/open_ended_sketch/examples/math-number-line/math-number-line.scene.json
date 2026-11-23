@@ -1,0 +1,1192 @@
+{
+  "title": "Math · Integer addition on a number line",
+  "summary": "Handwritten number line with unevenly spaced labels, three overlapping curved marks and an oval around the written 2.",
+  "representation": "Local manual tracing of the student-response crop, not an AI reconstruction or corrected solution.",
+  "objects": [
+    {
+      "id": "number_line_axis",
+      "label": "Drawn number-line axis",
+      "verbatim_text": "",
+      "kind": "number-line axis",
+      "bbox": {
+        "x": 24.49,
+        "y": 467.949,
+        "width": 969.388,
+        "height": 128.205
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 2.105,
+              "y": 50.0
+            },
+            {
+              "x": 71.579,
+              "y": 150.0
+            },
+            {
+              "x": 153.684,
+              "y": 50.0
+            },
+            {
+              "x": 242.105,
+              "y": 100.0
+            },
+            {
+              "x": 334.737,
+              "y": 300.0
+            },
+            {
+              "x": 414.737,
+              "y": 300.0
+            },
+            {
+              "x": 490.526,
+              "y": 400.0
+            },
+            {
+              "x": 568.421,
+              "y": 500.0
+            },
+            {
+              "x": 658.947,
+              "y": 650.0
+            },
+            {
+              "x": 751.579,
+              "y": 750.0
+            },
+            {
+              "x": 846.316,
+              "y": 800.0
+            },
+            {
+              "x": 997.895,
+              "y": 950.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible roughly horizontal hand-drawn line in the student photo.",
+      "ambiguity": ""
+    },
+    {
+      "id": "tick_minus12",
+      "label": "Tick near written −12",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 77.551,
+        "y": 397.436,
+        "width": 8.163,
+        "height": 179.487
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 750.0,
+              "y": 35.714
+            },
+            {
+              "x": 250.0,
+              "y": 964.286
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten −12; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_minus12",
+      "label": "Written number −12",
+      "verbatim_text": "−12",
+      "kind": "number label",
+      "bbox": {
+        "x": 32.653,
+        "y": 576.923,
+        "width": 77.551,
+        "height": 224.359
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "−12",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label −12 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_minus8",
+      "label": "Tick near written −8",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 169.388,
+        "y": 391.026,
+        "width": 6.122,
+        "height": 198.718
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 666.667,
+              "y": 32.258
+            },
+            {
+              "x": 333.333,
+              "y": 967.742
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten −8; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_minus8",
+      "label": "Written number −8",
+      "verbatim_text": "−8",
+      "kind": "number label",
+      "bbox": {
+        "x": 134.694,
+        "y": 589.744,
+        "width": 59.184,
+        "height": 211.538
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "−8",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label −8 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_minus6",
+      "label": "Tick near written −6",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 255.102,
+        "y": 403.846,
+        "width": 8.163,
+        "height": 160.256
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 750.0,
+              "y": 40.0
+            },
+            {
+              "x": 250.0,
+              "y": 960.0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten −6; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_minus6",
+      "label": "Written number −6",
+      "verbatim_text": "−6",
+      "kind": "number label",
+      "bbox": {
+        "x": 208.163,
+        "y": 576.923,
+        "width": 63.265,
+        "height": 205.128
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "−6",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label −6 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_minus4",
+      "label": "Tick near written −4",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 342.857,
+        "y": 410.256,
+        "width": 4.082,
+        "height": 198.718
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 500.0,
+              "y": 32.258
+            },
+            {
+              "x": 500.0,
+              "y": 967.742
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten −4; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_minus4",
+      "label": "Written number −4",
+      "verbatim_text": "−4",
+      "kind": "number label",
+      "bbox": {
+        "x": 297.959,
+        "y": 583.333,
+        "width": 83.673,
+        "height": 211.538
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "−4",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label −4 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_minus2",
+      "label": "Tick near written −2",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 416.327,
+        "y": 403.846,
+        "width": 12.245,
+        "height": 166.667
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 833.333,
+              "y": 38.462
+            },
+            {
+              "x": 166.667,
+              "y": 961.538
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten −2; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_minus2",
+      "label": "Written number −2",
+      "verbatim_text": "−2",
+      "kind": "number label",
+      "bbox": {
+        "x": 373.469,
+        "y": 589.744,
+        "width": 75.51,
+        "height": 192.308
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "−2",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label −2 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_zero",
+      "label": "Tick near written 0",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 493.878,
+        "y": 423.077,
+        "width": 10.204,
+        "height": 185.897
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 800.0,
+              "y": 34.483
+            },
+            {
+              "x": 200.0,
+              "y": 965.517
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten 0; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_zero",
+      "label": "Written number 0",
+      "verbatim_text": "0",
+      "kind": "number label",
+      "bbox": {
+        "x": 467.347,
+        "y": 576.923,
+        "width": 61.224,
+        "height": 205.128
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "0",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label 0 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_plus2",
+      "label": "Tick near written 2",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 567.347,
+        "y": 429.487,
+        "width": 10.204,
+        "height": 205.128
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 800.0,
+              "y": 31.25
+            },
+            {
+              "x": 200.0,
+              "y": 968.75
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten 2; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_plus2",
+      "label": "Written number 2",
+      "verbatim_text": "2",
+      "kind": "number label",
+      "bbox": {
+        "x": 538.776,
+        "y": 596.154,
+        "width": 65.306,
+        "height": 211.538
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "2",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label 2 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_plus4",
+      "label": "Tick near written 4",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 657.143,
+        "y": 493.59,
+        "width": 12.245,
+        "height": 205.128
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 833.333,
+              "y": 31.25
+            },
+            {
+              "x": 166.667,
+              "y": 968.75
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten 4; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_plus4",
+      "label": "Written number 4",
+      "verbatim_text": "4",
+      "kind": "number label",
+      "bbox": {
+        "x": 628.571,
+        "y": 608.974,
+        "width": 65.306,
+        "height": 211.538
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "4",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label 4 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_plus6",
+      "label": "Tick near written 6",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 742.857,
+        "y": 474.359,
+        "width": 12.245,
+        "height": 224.359
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 833.333,
+              "y": 28.571
+            },
+            {
+              "x": 166.667,
+              "y": 971.429
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten 6; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_plus6",
+      "label": "Written number 6",
+      "verbatim_text": "6",
+      "kind": "number label",
+      "bbox": {
+        "x": 708.163,
+        "y": 615.385,
+        "width": 61.224,
+        "height": 211.538
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "6",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label 6 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_plus8",
+      "label": "Tick near written 8",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 834.694,
+        "y": 519.231,
+        "width": 12.245,
+        "height": 198.718
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 833.333,
+              "y": 32.258
+            },
+            {
+              "x": 166.667,
+              "y": 967.742
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten 8; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_plus8",
+      "label": "Written number 8",
+      "verbatim_text": "8",
+      "kind": "number label",
+      "bbox": {
+        "x": 793.878,
+        "y": 634.615,
+        "width": 69.388,
+        "height": 211.538
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "8",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label 8 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "tick_plus12",
+      "label": "Tick near written 12",
+      "verbatim_text": "",
+      "kind": "number-line tick",
+      "bbox": {
+        "x": 906.122,
+        "y": 525.641,
+        "width": 16.327,
+        "height": 198.718
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 875.0,
+              "y": 32.258
+            },
+            {
+              "x": 125.0,
+              "y": 967.742
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Visible student tick above the handwritten 12; actual spacing retained.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_plus12",
+      "label": "Written number 12",
+      "verbatim_text": "12",
+      "kind": "number label",
+      "bbox": {
+        "x": 873.469,
+        "y": 647.436,
+        "width": 77.551,
+        "height": 205.128
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0.0,
+              "y": 0.0
+            }
+          ],
+          "text": "12",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.84,
+      "evidence": "The student photo visibly contains the handwritten label 12 at this position.",
+      "ambiguity": "Handwriting is transcribed; no uniform tick spacing or calibrated scale is inferred."
+    },
+    {
+      "id": "circle_2",
+      "label": "Oval around the written 2",
+      "verbatim_text": "",
+      "kind": "student emphasis mark",
+      "bbox": {
+        "x": 524.49,
+        "y": 429.487,
+        "width": 93.878,
+        "height": 435.897
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 456.522,
+              "y": 14.706
+            },
+            {
+              "x": 217.391,
+              "y": 88.235
+            },
+            {
+              "x": 86.957,
+              "y": 279.412
+            },
+            {
+              "x": 21.739,
+              "y": 514.706
+            },
+            {
+              "x": 65.217,
+              "y": 764.706
+            },
+            {
+              "x": 282.609,
+              "y": 941.176
+            },
+            {
+              "x": 543.478,
+              "y": 985.294
+            },
+            {
+              "x": 804.348,
+              "y": 897.059
+            },
+            {
+              "x": 956.522,
+              "y": 691.176
+            },
+            {
+              "x": 978.261,
+              "y": 397.059
+            },
+            {
+              "x": 891.304,
+              "y": 161.765
+            },
+            {
+              "x": 695.652,
+              "y": 29.412
+            },
+            {
+              "x": 456.522,
+              "y": 14.706
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "A hand-drawn oval visibly encloses the written 2.",
+      "ambiguity": ""
+    },
+    {
+      "id": "head_left",
+      "label": "Visible angled mark near a curved jump",
+      "verbatim_text": "",
+      "kind": "apparent arrowhead",
+      "bbox": {
+        "x": 259.184,
+        "y": 294.872,
+        "width": 38.776,
+        "height": 102.564
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 473.684,
+              "y": 62.5
+            },
+            {
+              "x": 52.632,
+              "y": 812.5
+            },
+            {
+              "x": 947.368,
+              "y": 937.5
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.65,
+      "evidence": "Visible angled stroke at an arc end, manually traced without asserting the jump direction.",
+      "ambiguity": "Overlapping strokes make the exact arrowhead orientation or associated arc uncertain."
+    },
+    {
+      "id": "head_right",
+      "label": "Visible angled mark near a curved jump",
+      "verbatim_text": "",
+      "kind": "apparent arrowhead",
+      "bbox": {
+        "x": 734.694,
+        "y": 301.282,
+        "width": 40.816,
+        "height": 153.846
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 50.0,
+              "y": 583.333
+            },
+            {
+              "x": 950.0,
+              "y": 958.333
+            },
+            {
+              "x": 850.0,
+              "y": 41.667
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.65,
+      "evidence": "Visible angled stroke at an arc end, manually traced without asserting the jump direction.",
+      "ambiguity": "Overlapping strokes make the exact arrowhead orientation or associated arc uncertain."
+    },
+    {
+      "id": "head_middle",
+      "label": "Visible angled mark near a curved jump",
+      "verbatim_text": "",
+      "kind": "apparent arrowhead",
+      "bbox": {
+        "x": 571.429,
+        "y": 307.692,
+        "width": 40.816,
+        "height": 115.385
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 200.0,
+              "y": 55.556
+            },
+            {
+              "x": 50.0,
+              "y": 944.444
+            },
+            {
+              "x": 950.0,
+              "y": 444.444
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#525762"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.65,
+      "evidence": "Visible angled stroke at an arc end, manually traced without asserting the jump direction.",
+      "ambiguity": "Overlapping strokes make the exact arrowhead orientation or associated arc uncertain."
+    }
+  ],
+  "relations": [
+    {
+      "id": "jump_left",
+      "source": null,
+      "target": null,
+      "direction": "uncertain",
+      "points": [
+        {
+          "x": 504.082,
+          "y": 352.564
+        },
+        {
+          "x": 467.347,
+          "y": 294.872
+        },
+        {
+          "x": 426.531,
+          "y": 269.231
+        },
+        {
+          "x": 381.633,
+          "y": 243.59
+        },
+        {
+          "x": 338.776,
+          "y": 256.41
+        },
+        {
+          "x": 300.0,
+          "y": 294.872
+        },
+        {
+          "x": 263.265,
+          "y": 371.795
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 381.633,
+        "y": 243.59
+      },
+      "interpretation": "Short curved mark near 0 and −6; only the visible stroke is represented.",
+      "origin": "student",
+      "confidence": 0.66,
+      "evidence": "Manually traced curved ink mark from the cropped student photo.",
+      "ambiguity": "Exact start/end tick attachment and intended arithmetic direction are unresolved; no card operation or correct sequence is inferred.",
+      "color": "#525762"
+    },
+    {
+      "id": "jump_upper",
+      "source": null,
+      "target": null,
+      "direction": "uncertain",
+      "points": [
+        {
+          "x": 251.02,
+          "y": 384.615
+        },
+        {
+          "x": 248.98,
+          "y": 307.692
+        },
+        {
+          "x": 261.224,
+          "y": 243.59
+        },
+        {
+          "x": 295.918,
+          "y": 185.897
+        },
+        {
+          "x": 351.02,
+          "y": 147.436
+        },
+        {
+          "x": 389.796,
+          "y": 160.256
+        },
+        {
+          "x": 438.776,
+          "y": 185.897
+        },
+        {
+          "x": 495.918,
+          "y": 185.897
+        },
+        {
+          "x": 557.143,
+          "y": 185.897
+        },
+        {
+          "x": 618.367,
+          "y": 211.538
+        },
+        {
+          "x": 671.429,
+          "y": 256.41
+        },
+        {
+          "x": 718.367,
+          "y": 314.103
+        },
+        {
+          "x": 753.061,
+          "y": 391.026
+        },
+        {
+          "x": 773.469,
+          "y": 448.718
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 495.918,
+        "y": 185.897
+      },
+      "interpretation": "Large curved mark across the number line; only the visible stroke is represented.",
+      "origin": "student",
+      "confidence": 0.66,
+      "evidence": "Manually traced curved ink mark from the cropped student photo.",
+      "ambiguity": "Exact start/end tick attachment and intended arithmetic direction are unresolved; no card operation or correct sequence is inferred.",
+      "color": "#525762"
+    },
+    {
+      "id": "jump_right",
+      "source": null,
+      "target": null,
+      "direction": "uncertain",
+      "points": [
+        {
+          "x": 753.061,
+          "y": 397.436
+        },
+        {
+          "x": 718.367,
+          "y": 326.923
+        },
+        {
+          "x": 679.592,
+          "y": 282.051
+        },
+        {
+          "x": 644.898,
+          "y": 288.462
+        },
+        {
+          "x": 618.367,
+          "y": 326.923
+        },
+        {
+          "x": 593.878,
+          "y": 378.205
+        },
+        {
+          "x": 575.51,
+          "y": 410.256
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 644.898,
+        "y": 288.462
+      },
+      "interpretation": "Short curved mark near 6 and 2; only the visible stroke is represented.",
+      "origin": "student",
+      "confidence": 0.66,
+      "evidence": "Manually traced curved ink mark from the cropped student photo.",
+      "ambiguity": "Exact start/end tick attachment and intended arithmetic direction are unresolved; no card operation or correct sequence is inferred.",
+      "color": "#525762"
+    }
+  ],
+  "uncertainties": [
+    "The curved marks overlap; their exact attachment to ticks, directions and intended operation order require learner clarification.",
+    "Angled strokes are preserved separately as apparent arrowheads; relation directions are intentionally unresolved.",
+    "The visible labels are −12, −8, −6, −4, −2, 0, 2, 4, 6, 8, 12. No missing labels or calibrated tick spacing were added."
+  ],
+  "omitted_details": [
+    "Notebook ruling, photographic background texture and small pen-stroke irregularities are omitted.",
+    "The handwritten numeral shapes are rendered as editable text at their observed positions.",
+    "Minor doubled strokes in the overlapping upper arc are simplified without adding another arithmetic jump."
+  ],
+  "simulation_readiness": "qualitative_only",
+  "simulation_requirements": [
+    "Resolve the intended jump endpoints, directions and numerical scale before deriving arithmetic from the diagram."
+  ],
+  "suggested_interactions": [
+    "Inspect or highlight the written labels and curved marks; clarify their intended meaning before revision."
+  ]
+}

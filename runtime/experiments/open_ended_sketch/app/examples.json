@@ -1,0 +1,86 @@
+[
+  {
+    "id": "math-number-line",
+    "title": "Math · Integer addition on a number line",
+    "run": "examples/math-number-line",
+    "sample": "math-number-line"
+  },
+  {
+    "id": "sketchjudge-ph007",
+    "title": "PH_007 · Parallel circuit design",
+    "run": "examples/sketchjudge-ph007",
+    "sample": "PH_007_ans_02",
+    "sub_kcs": [
+      {
+        "id": "KC1 · parallel",
+        "content": "Parallel components connect across the same pair of nodes, giving each branch a path through the supply.",
+        "checklist": [
+          {
+            "id": "1",
+            "content": "Draw the supply and two branches with L₁ and L₂ connected across the same two nodes."
+          }
+        ]
+      },
+      {
+        "id": "KC2 · switch",
+        "content": "A switch controls paths that must pass through it, so its position determines whether it controls one branch or the entire circuit.",
+        "checklist": [
+          {
+            "id": "2",
+            "content": "Place S in series in the path common to the lamps."
+          }
+        ]
+      },
+      {
+        "id": "KC3 · amm",
+        "content": "An ammeter in series with a path measures the current through that path.",
+        "checklist": [
+          {
+            "id": "3",
+            "content": "Place A₁ in series in the L₁ branch only."
+          },
+          {
+            "id": "4",
+            "content": "Place A₂ in series in the common path so it carries the total current."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sketchjudge-ph029-ans-02",
+    "title": "PH_029 · Plane mirror / ans_02",
+    "run": "examples/sketchjudge-ph029-ans-02",
+    "sample": "drawing",
+    "sub_kcs": [
+      {
+        "id": "KC1 · reflect",
+        "content": "Incident and reflected rays make equal angles with the normal, so either ray determines the direction of the other.",
+        "checklist": [
+          {
+            "id": "1",
+            "content": "Draw the incident segment from the tooth to a suitable point on the mirror."
+          },
+          {
+            "id": "2",
+            "content": "Draw the reflected segment from that point to the eye, making equal angles with the normal at the mirror."
+          }
+        ]
+      },
+      {
+        "id": "KC2 · view",
+        "content": "Light reaching an observer’s eye from an object seen in a mirror travels from the object and changes direction at the mirror.",
+        "checklist": [
+          {
+            "id": "3",
+            "content": "Point the incident arrow from tooth to mirror."
+          },
+          {
+            "id": "4",
+            "content": "Point the reflected arrow from mirror to eye."
+          }
+        ]
+      }
+    ]
+  }
+]

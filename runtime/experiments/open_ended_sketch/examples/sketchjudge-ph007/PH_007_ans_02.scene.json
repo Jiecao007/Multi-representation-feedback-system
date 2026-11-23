@@ -1,0 +1,745 @@
+{
+  "title": "PH_007 · Parallel circuit design",
+  "summary": "Two bulb branches, one ammeter in each branch, a battery and an open switch.",
+  "representation": "Editable manual tracing of an existing student response; preserve the visible wiring.",
+  "objects": [
+    {
+      "id": "battery",
+      "label": "Battery",
+      "verbatim_text": "",
+      "kind": "circuit symbol",
+      "bbox": {
+        "x": 315.43,
+        "y": 97.421,
+        "width": 42.96875,
+        "height": 229.22636103151865
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 250,
+              "y": 0
+            },
+            {
+              "x": 90,
+              "y": 1000
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 880,
+              "y": 320
+            },
+            {
+              "x": 900,
+              "y": 720
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "switch",
+      "label": "Open switch",
+      "verbatim_text": "",
+      "kind": "circuit symbol",
+      "bbox": {
+        "x": 465.82,
+        "y": 126.074,
+        "width": 115.234375,
+        "height": 100.28653295128939
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0,
+              "y": 420
+            },
+            {
+              "x": 240,
+              "y": 840
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 180,
+              "y": 420
+            },
+            {
+              "x": 480,
+              "y": 180
+            },
+            {
+              "x": 980,
+              "y": 0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "a1",
+      "label": "Ammeter A1",
+      "verbatim_text": "A₁",
+      "kind": "ammeter symbol",
+      "bbox": {
+        "x": 409.18,
+        "y": 404.011,
+        "width": 95.703125,
+        "height": 156.16045845272205
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 20,
+              "y": 20
+            },
+            {
+              "x": 980,
+              "y": 980
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 155,
+              "y": 380
+            }
+          ],
+          "text": "A₁",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "a2",
+      "label": "Ammeter A2",
+      "verbatim_text": "A₂",
+      "kind": "ammeter symbol",
+      "bbox": {
+        "x": 273.438,
+        "y": 726.361,
+        "width": 105.46875,
+        "height": 169.054441260745
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 20,
+              "y": 20
+            },
+            {
+              "x": 980,
+              "y": 980
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 155,
+              "y": 380
+            }
+          ],
+          "text": "A₂",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "l1",
+      "label": "Bulb L1",
+      "verbatim_text": "",
+      "kind": "bulb symbol",
+      "bbox": {
+        "x": 570.312,
+        "y": 404.011,
+        "width": 88.8671875,
+        "height": 156.16045845272205
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 20,
+              "y": 20
+            },
+            {
+              "x": 980,
+              "y": 980
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 200,
+              "y": 180
+            },
+            {
+              "x": 820,
+              "y": 820
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 800,
+              "y": 160
+            },
+            {
+              "x": 160,
+              "y": 850
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "l2",
+      "label": "Bulb L2",
+      "verbatim_text": "",
+      "kind": "bulb symbol",
+      "bbox": {
+        "x": 519.531,
+        "y": 724.928,
+        "width": 89.84375,
+        "height": 156.16045845272205
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 20,
+              "y": 20
+            },
+            {
+              "x": 980,
+              "y": 980
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 200,
+              "y": 180
+            },
+            {
+              "x": 820,
+              "y": 820
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 800,
+              "y": 160
+            },
+            {
+              "x": 160,
+              "y": 850
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_l1",
+      "label": "L1 label",
+      "verbatim_text": "L₁",
+      "kind": "text",
+      "bbox": {
+        "x": 608.398,
+        "y": 295.129,
+        "width": 89.84375,
+        "height": 104.58452722063038
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0,
+              "y": 50
+            }
+          ],
+          "text": "L₁",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "label_l2",
+      "label": "L2 label",
+      "verbatim_text": "L₂",
+      "kind": "text",
+      "bbox": {
+        "x": 505.859,
+        "y": 575.931,
+        "width": 87.890625,
+        "height": 131.8051575931232
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0,
+              "y": 50
+            }
+          ],
+          "text": "L₂",
+          "filled": false,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "left_junction",
+      "label": "Left junction",
+      "verbatim_text": "",
+      "kind": "junction dot",
+      "bbox": {
+        "x": 93.75,
+        "y": 446.991,
+        "width": 25.390625,
+        "height": 38.681948424068764
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    },
+    {
+      "id": "right_junction",
+      "label": "Right junction",
+      "verbatim_text": "",
+      "kind": "junction dot",
+      "bbox": {
+        "x": 830.078,
+        "y": 444.126,
+        "width": 28.3203125,
+        "height": 42.97994269340974
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#55534f"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Visible marks in PH_007_ans_02, manually traced for the editable demonstration.",
+      "ambiguity": ""
+    }
+  ],
+  "relations": [
+    {
+      "id": "wire_left_supply",
+      "source": "left_junction",
+      "target": "battery",
+      "direction": "none",
+      "points": [
+        {
+          "x": 106.445,
+          "y": 465.616
+        },
+        {
+          "x": 136.719,
+          "y": 184.814
+        },
+        {
+          "x": 319.336,
+          "y": 189.112
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 136.719,
+        "y": 184.814
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_supply_switch",
+      "source": "battery",
+      "target": "switch",
+      "direction": "none",
+      "points": [
+        {
+          "x": 357.422,
+          "y": 189.112
+        },
+        {
+          "x": 474.609,
+          "y": 190.544
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 474.609,
+        "y": 190.544
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_right_supply",
+      "source": "switch",
+      "target": "right_junction",
+      "direction": "none",
+      "points": [
+        {
+          "x": 581.055,
+          "y": 186.246
+        },
+        {
+          "x": 838.867,
+          "y": 183.381
+        },
+        {
+          "x": 845.703,
+          "y": 464.183
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 838.867,
+        "y": 183.381
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_l1_a1",
+      "source": "left_junction",
+      "target": "a1",
+      "direction": "none",
+      "points": [
+        {
+          "x": 106.445,
+          "y": 468.481
+        },
+        {
+          "x": 413.086,
+          "y": 474.212
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 413.086,
+        "y": 474.212
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_a1_l1",
+      "source": "a1",
+      "target": "l1",
+      "direction": "none",
+      "points": [
+        {
+          "x": 500.0,
+          "y": 474.212
+        },
+        {
+          "x": 571.289,
+          "y": 475.645
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 571.289,
+        "y": 475.645
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_l1_right",
+      "source": "l1",
+      "target": "right_junction",
+      "direction": "none",
+      "points": [
+        {
+          "x": 659.18,
+          "y": 475.645
+        },
+        {
+          "x": 845.703,
+          "y": 468.481
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 845.703,
+        "y": 468.481
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_l2_a2",
+      "source": "left_junction",
+      "target": "a2",
+      "direction": "none",
+      "points": [
+        {
+          "x": 105.469,
+          "y": 472.779
+        },
+        {
+          "x": 92.773,
+          "y": 787.966
+        },
+        {
+          "x": 277.344,
+          "y": 792.264
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 92.773,
+        "y": 787.966
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_a2_l2",
+      "source": "a2",
+      "target": "l2",
+      "direction": "none",
+      "points": [
+        {
+          "x": 378.906,
+          "y": 792.264
+        },
+        {
+          "x": 518.555,
+          "y": 792.264
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 518.555,
+        "y": 792.264
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    },
+    {
+      "id": "wire_l2_right",
+      "source": "l2",
+      "target": "right_junction",
+      "direction": "none",
+      "points": [
+        {
+          "x": 609.375,
+          "y": 792.264
+        },
+        {
+          "x": 865.234,
+          "y": 797.994
+        },
+        {
+          "x": 845.703,
+          "y": 468.481
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 865.234,
+        "y": 797.994
+      },
+      "interpretation": "Visible wire path; no physical simulation inferred.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Manually traced visible wire in PH_007_ans_02.",
+      "ambiguity": "",
+      "color": "#55534f"
+    }
+  ],
+  "uncertainties": [],
+  "omitted_details": [
+    "Minor variations in handwriting and stroke texture are simplified."
+  ],
+  "simulation_readiness": "qualitative_only",
+  "simulation_requirements": [
+    "A physical circuit solver is not provided."
+  ],
+  "suggested_interactions": [
+    "Inspect connections, move objects, and revise wiring."
+  ]
+}

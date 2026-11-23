@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Draw to Explore</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .sign-in-page { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    .sign-in-card { width: min(100%, 440px); padding: clamp(24px, 6vw, 42px); background: white;
+      border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 46px #50358012; }
+    .sign-in-card h1 { margin: 0; font-size: clamp(28px, 5vw, 36px); line-height: 1.2; }
+    .sign-in-card p { color: var(--deep); margin: 10px 0 24px; }
+    .sign-in-card form { display: grid; gap: 10px; }
+    .sign-in-card label { font-weight: 600; }
+    .sign-in-card input { width: 100%; border: 1px solid #b8accb; border-radius: 9px; padding: 12px; }
+    .sign-in-card input:focus-visible, .sign-in-card button:focus-visible {
+      outline: 2px solid var(--purple); outline-offset: 3px; }
+    .sign-in-card .primary { margin-top: 10px; min-height: 44px; }
+    .sign-in-card [role="alert"] { color: #8b3040; margin: 0; }
+  </style>
+</head>
+<body>
+  <main class="sign-in-page">
+    <section class="sign-in-card" aria-labelledby="title">
+      <h1 id="title">Draw to Explore</h1>
+      <p>Enter your name to open the feedback workspace.</p>
+      <form method="post" action="/login" accept-charset="UTF-8">
+        <!-- ERROR -->
+        <label for="name">Your name</label>
+        <input id="name" name="name" type="text" autocomplete="name" value="" maxlength="120" required autofocus>
+        <!-- ACCESS_CODE -->
+        <button type="submit" class="primary">Continue</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

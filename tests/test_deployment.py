@@ -1,0 +1,406 @@
+"""Offline behavior checks. No Supabase project or model credentials required."""
+from contextlib import nullcontext
+from copy import deepcopy
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+from types import SimpleNamespace
+import uuid
+
+import httpx
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+import main
+from recording import RecordingClient, recover_journal, safe_error
+from storage import Store
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+
+class FakeStore:
+    def __init__(self, directory):
+        self.directory = directory
+        self.sessions = {}
+        self.requests = {}
+        self.calls = {}
+        self.events = []
+        self.artifacts = {}
+        self.submissions = []
+        self.messages = []
+        self.participants = {}
+
+    def pack(self, value): return deepcopy(value)
+    def unpack(self, value): return deepcopy(value)
+    def participant(self, pid, name):
+        if self.participants.get(pid) is not None:
+            return None
+        self.participants[pid] = name
+        return pid
+    def lock(self, sid): return nullcontext()
+    def create_session(self, sid, pid, source):
+        self.sessions[sid] = dict(id=sid,participant_id=pid,source_id=source,state=None,browser_case=None,browser_sequence=0)
+    def session(self, sid, pid):
+        row = self.sessions.get(sid)
+        return deepcopy(row) if row and row['participant_id'] == pid else None
+    def latest(self, pid):
+        rows = [r for r in self.sessions.values() if r['participant_id']==pid and r['state']]
+        return {'id':rows[-1]['id']} if rows else None
+    def query(self, sql, args=(), *, one=False):
+        if 'join research.sessions' in sql:
+            row = self.requests.get(args[0])
+            return deepcopy(row) if row and self.session(row['session_id'],args[1]) else None
+        if "status='completed' and kind<>" in sql:
+            return [deepcopy(r) for r in self.requests.values() if r['session_id']==args[0] and r['status']=='completed']
+        if "kind='transformation'" in sql:
+            rows=[deepcopy(r) for r in self.requests.values() if r['session_id']==args[0] and r['kind']=='transformation']
+            return rows[0] if rows else None
+        if sql.startswith("update research.requests set status='completed'"):
+            self.requests[args[1]].update(status='completed',public_reply=args[0].obj)
+            return
+        raise AssertionError(sql)
+    def start_request(self, rid, sid, kind, data):
+        self.requests[rid] = dict(id=rid,session_id=sid,kind=kind,input=deepcopy(data),status='running')
+        self.messages.append(('student',data.get('message','')))
+    def finish_request(self, rid, sid, data, reply, state):
+        self.requests[rid].update(status='completed',public_reply=deepcopy(reply))
+        self.sessions[sid]['state'] = deepcopy(state)
+        self.messages.append(('tutor',reply['content']))
+        if data['trigger'] != 'message': self.submissions.append(deepcopy(state['committed']))
+    def fail_request(self, rid, error): self.requests[rid].update(status='failed',error=error)
+    def save_state(self, sid, state): self.sessions[sid]['state']=deepcopy(state)
+    def save_pending(self, sid, pending): self.sessions[sid]['pending_evaluation']=deepcopy(pending)
+    def save_browser(self, sid, sequence, case):
+        if sequence>self.sessions[sid]['browser_sequence']:
+            self.sessions[sid].update(browser_case=deepcopy(case),browser_sequence=sequence)
+    def event(self, sid, key, kind, data): self.events.append((sid,key,kind,deepcopy(data)))
+    def call(self, record): self.calls[record['id']]=deepcopy(record)
+    def artifact(self, rid, name, data): self.artifacts[(rid,name)] = deepcopy(data)
+    def archive(self, rid, directory):
+        for p in Path(directory).rglob('*.json'):
+            if p.name != 'commit.json': self.artifact(rid,p.name,json.loads(p.read_text()))
+    def interrupt_old_requests(self):
+        for call in self.calls.values():
+            if call['status']=='started': call['status']='interrupted'
+
+
+class Usage:
+    input_tokens=12
+    output_tokens=8
+    def model_dump(self, **kwargs): return {'input_tokens':12,'output_tokens':8,'total_tokens':20}
+
+
+class FakeResponse:
+    status='completed'
+    model='offline-model'
+    id='offline-response'
+    usage=Usage()
+    def __init__(self, parsed): self.output_parsed=parsed
+    def model_dump(self, **kwargs):
+        return {'status':self.status,'model':self.model,'id':self.id,'usage':self.usage.model_dump(),
+                'output_parsed':self.output_parsed.model_dump(mode='json'),
+                'not_displayed_by_ui':{'retained':'all-returned-fields'}}
+
+
+class Delegate:
+    supports_fixed_cache=True
+    def __init__(self): self.responses=self; self.count=0
+    def parse(self, **kwargs):
+        self.count+=1
+        contract=kwargs['text_format']
+        if contract.__name__=='TaskGoal':
+            value={'goal':'Explain the signed movements represented on a number line.'}
+        elif contract.__name__=='EvaluationResult':
+            value={'core_knowledge':['Direction communicates a signed change.'],'highlight':None,'issues_to_address':[]}
+        elif contract.__name__=='AnnotatedEvaluationResult':
+            context=json.loads(kwargs['input'][0]['content'][0]['text'])
+            value={'sub_kcs':[{**group,'status':'demonstrated',
+                'checklist':[{**item,'status':'demonstrated','evidence':'Visible on this submission.'} for item in group['checklist']]}
+                for group in context['sub_kcs']]}
+        elif contract.__name__=='TutorRuntimeTurn':
+            context=json.loads(kwargs['input'][0]['content'][0]['text'])
+            process=main.core.feedback.interaction_from_context(context)
+            stage=process['expected_stage']
+            move='invite_dialogue' if stage in {'dialogue','complete'} else 'invite_elaboration_reasoning'
+            value={'feedback':{'text_feedback':'What would you like to discuss about your diagram?','visual_feedback':{}},
+                   'control':{'stage':stage,'talk_moves':[move]}}
+            if kwargs.get('on_text_delta'): kwargs['on_text_delta'](json.dumps(value))
+        elif contract.__name__=='Sketch':
+            value=main.core.read_payload(main.core.examples()[0])['scene']
+        else:
+            value={'answer':'visible','internal_note':'returned but not shown'}
+        return FakeResponse(contract.model_validate(value))
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    monkeypatch.setenv('COOKIE_SECRET','a'*64)
+    monkeypatch.setenv('APP_ORIGIN','http://testserver')
+    monkeypatch.setenv('COOKIE_SECURE','false')
+    monkeypatch.delenv('DEMO_ACCESS_CODE',raising=False)
+    store=FakeStore(tmp_path)
+    delegate=Delegate()
+    monkeypatch.setattr(main,'store',store)
+    monkeypatch.setattr(main.core,'client',lambda:delegate)
+    main.core.feedback.SESSIONS.clear()
+    client=TestClient(main.app)
+    sign_in(client)
+    yield client,store,delegate
+    client.close()
+
+
+def post(client,path,data):
+    return client.post(path,json=data,headers={'Origin':'http://testserver'})
+
+
+def sign_in(client, name='Offline participant', code='', status=303):
+    response = client.post('/login', data={'name': name, 'code': code},
+                           headers={'Origin': 'http://testserver'}, follow_redirects=False)
+    assert response.status_code == status, response.text
+    return response
+
+
+def frames(response):
+    assert response.status_code==200,response.text
+    result=[json.loads(line) for line in response.text.splitlines()]
+    assert result[-1]['event']=='complete',result
+    return result[-1]['response']
+
+
+def initial(client):
+    payload=client.get('/api/examples/math-number-line').json()
+    return {'trigger':'submission','source_id':'math-number-line','scene':payload['scene'],'original_scene':payload['scene'],
+            'task':payload['question']['text'],'question_image':payload['question']['image'],
+            'explanation':'My first explanation.','message':'','goals':[],'edits':[],'_request_id':str(uuid.uuid4())}
+
+
+def test_initial_chat_revision_and_server_recovery(setup):
+    client,store,delegate=setup
+    data=initial(client)
+    first=frames(post(client,'/api/feedback',data))
+    sid=first['session_id']
+    assert [call['role'] for call in store.calls.values()]==['task_goal','evaluation','tutor']
+    assert all(call['response']['not_displayed_by_ui']['retained']=='all-returned-fields' for call in store.calls.values())
+    assert any(name=='session.json' for rid,name in store.artifacts)
+    frames(post(client,'/api/feedback',{'trigger':'message','session_id':sid,'message':'Why is direction important?'}))
+    assert len(store.submissions)==1
+    assert post(client,'/api/begin-revision',{'session_id':sid}).json()['edit_enabled']
+    scene=deepcopy(data['scene']);scene['objects'][0]['bbox']['x']+=1
+    reply=frames(post(client,'/api/feedback',{'trigger':'workspace-complete','session_id':sid,'scene':scene,
+                  'explanation':'My revised explanation.','edits':[],'message':''}))
+    assert len(store.submissions)==2
+    assert store.submissions[0]['explanation']=='My first explanation.'
+    assert store.submissions[1]['explanation']=='My revised explanation.'
+    main.core.feedback.SESSIONS.clear() # Restart: source of truth is the store.
+    restored=client.get('/api/resume-case').json()
+    assert restored['state']['session_id']==sid
+    assert len(restored['case']['feedback_turns'])==3
+    assert restored['case']['committed_work']['scene']==scene
+    assert restored['case']['feedback_turns'][-1]['version']==reply['version']
+
+
+def test_same_request_replays_without_another_agent_call(setup):
+    client,store,delegate=setup
+    data=initial(client)
+    first=frames(post(client,'/api/feedback',data));count=delegate.count
+    again=frames(post(client,'/api/feedback',data))
+    assert again==first and delegate.count==count
+    assert len(store.sessions)==1
+
+
+def test_uploaded_drawing_records_transformation_and_ownership(setup,monkeypatch):
+    client,store,delegate=setup
+    monkeypatch.setattr(main.core,'PROFILE','full')
+    image=main.core.read_payload(main.core.examples()[0])['original']
+    response=post(client,'/api/reconstruct',{'image':image,'task':'Show a signed movement.'})
+    assert response.status_code==202,response.text
+    sid=response.json()['id']
+    job=client.get('/api/jobs/'+sid).json()
+    assert job['status']=='completed',job
+    assert next(iter(store.calls.values()))['role']=='transformation'
+    assert main.source_payload(sid,store.sessions[sid]['participant_id'])['original']==image
+    stranger=TestClient(main.app)
+    sign_in(stranger)
+    assert stranger.get('/api/jobs/'+sid).status_code==400
+    stranger.close()
+
+
+def test_other_participant_cannot_read_or_modify_session(setup):
+    client,store,delegate=setup
+    sid=frames(post(client,'/api/feedback',initial(client)))['session_id']
+    stranger=TestClient(main.app)
+    sign_in(stranger)
+    assert stranger.get('/api/resume-case').status_code==204
+    response=post(stranger,'/api/begin-revision',{'session_id':sid})
+    assert response.status_code==400
+    stranger.close()
+
+
+def test_origin_private_reference_and_path_protection(setup):
+    client,store,delegate=setup
+    assert client.post('/api/feedback',json={}).status_code==403
+    assert post(client,'/api/feedback',{'scene':{'$image':{'path':'someone-else'}}}).status_code==400
+    assert client.get('/.env').status_code==404
+    assert client.get('/runtime_manifest.json').status_code==404
+
+
+def test_browser_draft_and_events_are_separate_from_committed_revision(setup):
+    client,store,delegate=setup
+    data=initial(client);reply=frames(post(client,'/api/feedback',data));sid=reply['session_id']
+    row=store.sessions[sid];bundle=main.recovery_bundle(row,row['participant_id'])
+    case=bundle['case'];case['current_draft']=deepcopy(case['current_draft'])
+    case['current_draft']['explanation']='Unsaved-to-tutor private draft.'
+    case['current_draft']['edits']=[{'kind':'move','id':'o1','at':'2026-11-17T00:00:00Z'}]
+    assert post(client,'/api/browser-case',{'case':case,'sequence':10}).json()['saved']
+    assert store.sessions[sid]['state']['committed']['explanation']=='My first explanation.'
+    assert client.get('/api/resume-case').json()['case']['current_draft']['explanation']=='Unsaved-to-tutor private draft.'
+    assert any(e[2]=='edit' for e in store.events)
+    old=deepcopy(case);old['current_draft']['explanation']='Older draft'
+    post(client,'/api/browser-case',{'case':old,'sequence':9})
+    assert store.sessions[sid]['browser_case']['current_draft']['explanation']!='Older draft'
+
+
+def test_access_code_cookie_and_tampering(setup,monkeypatch):
+    client,store,delegate=setup
+    post(client,'/logout',{})
+    monkeypatch.setenv('DEMO_ACCESS_CODE','demo-code')
+    assert client.get('/api/examples').status_code==401
+    assert 'Access code' in client.get('/').text
+    sign_in(client, code='wrong', status=403)
+    sign_in(client, code='demo-code')
+    assert client.get('/api/examples').status_code==200
+    token=client.cookies.get('research_participant')
+    assert main.identity(token)
+    assert not main.identity(token[:-1]+('0' if token[-1]!='0' else '1'))
+
+
+def test_name_login_legacy_upgrade_resume_and_same_name_isolation(setup):
+    client, store, _ = setup
+    post(client, '/logout', {})
+    assert client.get('/api/examples').status_code == 401
+    assert 'Your name' in client.get('/').text
+    sign_in(client, name='  ', status=400)
+    legacy = str(uuid.uuid4())
+    store.participants[legacy] = None
+    client.cookies.set('research_participant', main.sign(legacy), domain='testserver.local', path='/')
+    assert client.get('/api/resume-case').status_code == 401
+    response = sign_in(client, name='  李  佳  ')
+    assert 'HttpOnly' in response.headers['set-cookie']
+    assert store.participants[legacy] == '李 佳'
+    assert main.identity(client.cookies.get('research_participant')) == legacy
+    sid = frames(post(client, '/api/feedback', initial(client)))['session_id']
+    assert client.get('/api/resume-case').json()['state']['session_id'] == sid
+    assert store.sessions[sid]['participant_id'] == legacy
+    other = TestClient(main.app)
+    try:
+        # The same name in another browser creates a different participant.
+        sign_in(other, name='李 佳')
+        assert other.get('/api/resume-case').status_code == 204
+    finally:
+        other.close()
+    post(client, '/logout', {})
+    assert client.get('/api/resume-case').status_code == 401
+
+
+def test_annotated_evaluation_uses_current_image_and_restores_rubric(setup):
+    client, store, _ = setup
+    data = initial(client)
+    data['sub_kcs'] = [{'id':'direction', 'content':'Direction represents sign.',
+                        'checklist':[{'id':'check-1', 'content':'Show the direction.'}]}]
+    first = frames(post(client, '/api/feedback', data))
+    sid = first['session_id']
+    assert first['evaluation'] == first['learner_model']
+    assert client.get('/api/resume-case').json()['state']['sub_kcs'] == data['sub_kcs']
+    assert post(client, '/api/begin-revision', {'session_id': sid}).json()['edit_enabled']
+    scene = deepcopy(data['scene'])
+    scene['objects'][0]['bbox']['x'] += 1
+    image = main.core.read_payload(main.core.examples()[0])['original']
+    updated = frames(post(client, '/api/feedback', {'trigger':'workspace-complete','session_id':sid,
+        'scene':scene, 'explanation':'My revised explanation.', 'submission_image':image,
+        'image_base_drawing_version':first['drawing_version']}))
+    calls = [record for record in store.calls.values() if record['role'] == 'evaluation']
+    assert len(calls) == 2
+    assert updated['submission_version'] == 2
+    assert updated['evaluation'] == calls[-1]['parsed_output']
+    assert store.sessions[sid]['state']['evaluation_image'] == image
+    assert client.get('/submission_image.js').status_code == 200
+
+
+class Reply(BaseModel):
+    answer:str
+    internal_note:str
+
+
+def options():
+    return dict(model='offline-model',instructions='Prompt retained',input=[{'role':'user','content':'evidence'}],
+                reasoning={'effort':'low'},max_output_tokens=20,store=False,text_format=Reply)
+
+
+def test_recorder_refuses_unrecordable_paid_call(tmp_path):
+    store=FakeStore(tmp_path);delegate=Delegate()
+    def fail(record): raise RuntimeError('Database offline')
+    store.call=fail
+    with pytest.raises(RuntimeError): RecordingClient(delegate,store,'sid','rid').parse(**options())
+    assert delegate.count==0
+
+
+def test_post_generation_failure_recovers_without_model_retry(tmp_path):
+    store=FakeStore(tmp_path);delegate=Delegate();original=store.call
+    def fail(record):
+        if record['status']=='completed': raise RuntimeError('Database interrupted after model reply')
+        original(record)
+    store.call=fail
+    with pytest.raises(RuntimeError): RecordingClient(delegate,store,'sid','rid').parse(**options())
+    assert delegate.count==1 and list((tmp_path/'call_journal').glob('*.json'))
+    store.call=original;recover_journal(store)
+    assert delegate.count==1
+    record=next(iter(store.calls.values()))
+    assert record['status']=='completed'
+    assert record['parsed_output']['internal_note']=='returned but not shown'
+    assert not list((tmp_path/'call_journal').glob('*.json'))
+
+
+def test_failed_call_keeps_error_and_original_input(tmp_path,monkeypatch):
+    store=FakeStore(tmp_path);delegate=Delegate()
+    monkeypatch.setenv('OPENAI_API_KEY','key-to-redact')
+    def fail(**kwargs): raise ValueError('provider failure key-to-redact')
+    delegate.parse=fail
+    with pytest.raises(ValueError): RecordingClient(delegate,store,'sid','rid').parse(**options())
+    record=next(iter(store.calls.values()))
+    assert record['status']=='failed' and record['input']['instructions']=='Prompt retained'
+    assert 'key-to-redact' not in json.dumps(record['error'])
+
+
+def test_image_storage_roundtrip_and_deduplication(tmp_path):
+    store=Store.__new__(Store);store.url='https://test.supabase.co';store.bucket='research-files'
+    files={};objects={};uploads=[]
+    def query(sql,args=(),**kwargs):
+        if sql.startswith('select'): return files.get(args[0])
+        files[args[0]]={'path':args[0]}
+    def transport(request):
+        path=request.url.path.split('research-files/')[1]
+        if request.method=='POST': objects[path]=request.content;uploads.append(path);return httpx.Response(200)
+        return httpx.Response(200,content=objects[path])
+    store.query=query;store.http=httpx.Client(transport=httpx.MockTransport(transport))
+    image='data:image/png;base64,aW1hZ2U='
+    value={'drawing':image,'nested':[image,{'text':'unchanged'}]}
+    packed=store.pack(value)
+    assert len(uploads)==1 and 'aW1hZ2U=' not in json.dumps(packed)
+    assert store.unpack(packed)==value
+    store.http.close()
+
+
+def test_portable_examples_and_unmodified_teaching_prompts():
+    entries=main.core.examples()
+    assert [e['id'] for e in entries]==['math-number-line','sketchjudge-ph007','sketchjudge-ph029-ans-02']
+    manifest=json.loads((HERE/'runtime_manifest.json').read_text())
+    for entry in entries:
+        payload=main.core.read_payload(entry)
+        assert payload['original'].startswith('data:image/') and payload['scene']['objects']
+        assert not Path(payload['record']['original_path']).is_absolute()
+    for name,digest in manifest['source_sha256'].items():
+        if name.startswith('prompts/'):
+            assert hashlib.sha256((main.RUNTIME/name).read_bytes()).hexdigest()==digest
