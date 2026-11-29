@@ -6,11 +6,13 @@ import hashlib
 import hmac
 from html import escape
 import json
+import logging
 import os
 from pathlib import Path
 import queue
 import sys
 import threading
+import time
 import unicodedata
 import uuid
 from urllib.parse import parse_qs
@@ -31,6 +33,7 @@ from storage import Store, BusyError
 
 store = None
 slots = threading.BoundedSemaphore(4)
+feedback_log = logging.getLogger('uvicorn.error')
 STATIC = {'index.html','style.css','app.js','case_export.js','geometry.js','workflow.js','editor.js',
           'catalog.json','mechanism.js','feedback_stream.js','submission_image.js','avatars/tutor.svg','avatars/student.svg'}
 
@@ -274,6 +277,7 @@ def run_feedback(pid, rid, data, emit):
         return
     sid = None
     started = False
+    request_started = time.perf_counter()
     try:
         replay = prior_request(rid, pid)
         if replay is not None:
@@ -292,10 +296,13 @@ def run_feedback(pid, rid, data, emit):
             data['_server_session_id'] = sid
         else:
             sid = data.get('session_id', '')
-            owned(sid, pid)
+            if not store.owns_session(sid, pid):
+                raise ValueError('This session is unavailable.')
             question_image = student_image = None
         with store.lock(sid):
-            previous = owned(sid, pid)
+            previous = store.feedback_session(sid, pid)
+            if previous is None:
+                raise ValueError('This session is unavailable.')
             if data.get('trigger') in {'revision', 'workspace-complete'}:
                 if 'submission_image' in data or (previous['state'] or {}).get('sub_kcs'):
                     if type(data.get('image_base_drawing_version')) is not int:
@@ -314,12 +321,14 @@ def run_feedback(pid, rid, data, emit):
             client = RecordingClient(core.client(), store, sid, rid)
             archived = False
             try:
+                agents_started = time.perf_counter()
                 reply = core.feedback.handle(data, client=client, artifact_root=work, model=core.EVALUATION_MODEL,
                     question_image=question_image, student_image=student_image,
                     dialogue_model=core.DIALOGUE_MODEL, dialogue_effort=core.DIALOGUE_EFFORT,
                     fast_dialogue_model=core.FAST_DIALOGUE_MODEL, fast_dialogue_effort=core.FAST_DIALOGUE_EFFORT,
                     task_goal_model=core.TASK_GOAL_MODEL, engaging_voice=True,
                     on_tutor_text=lambda text: emit({'event':'preview','text':text}))
+                persistence_started = time.perf_counter()
                 state = deepcopy(core.feedback.SESSIONS[sid]['state'])
                 # Disk journal precedes DB transaction and delivery. Recovery
                 # replays storage operations, never model generations.
@@ -329,6 +338,11 @@ def run_feedback(pid, rid, data, emit):
                 store.finish_request(rid, sid, data, reply, state)
                 (work / 'commit.synced').touch()
                 emit({'event':'complete','response':reply})
+                if data.get('trigger') == 'message':
+                    feedback_log.info('Tutor chat timing: prepare_ms=%d feedback_ms=%d persist_ms=%d',
+                                      (agents_started - request_started) * 1000,
+                                      (persistence_started - agents_started) * 1000,
+                                      (time.perf_counter() - persistence_started) * 1000)
             finally:
                 try:
                     if not archived:

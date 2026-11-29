@@ -1,5 +1,6 @@
 """Offline behavior checks. No Supabase project or model credentials required."""
 from contextlib import nullcontext
+from contextvars import ContextVar
 from copy import deepcopy
 import hashlib
 import json
@@ -17,6 +18,7 @@ sys.path.insert(0, str(HERE))
 import main
 from recording import RecordingClient, recover_journal, safe_error
 from storage import Store
+import storage
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
@@ -49,6 +51,13 @@ class FakeStore:
     def session(self, sid, pid):
         row = self.sessions.get(sid)
         return deepcopy(row) if row and row['participant_id'] == pid else None
+    def owns_session(self, sid, pid):
+        return self.sessions.get(sid, {}).get('participant_id') == pid
+    def feedback_session(self, sid, pid):
+        if not self.owns_session(sid, pid):
+            return None
+        row = self.sessions[sid]
+        return deepcopy({key: row.get(key) for key in ('state', 'pending_evaluation')})
     def latest(self, pid):
         rows = [r for r in self.sessions.values() if r['participant_id']==pid and r['state']]
         return {'id':rows[-1]['id']} if rows else None
@@ -443,21 +452,69 @@ def test_failed_call_keeps_error_and_original_input(tmp_path,monkeypatch):
 
 def test_image_storage_roundtrip_and_deduplication(tmp_path):
     store=Store.__new__(Store);store.url='https://test.supabase.co';store.bucket='research-files'
-    files={};objects={};uploads=[]
+    files={};objects={};uploads=[];lookups=[];downloads=[]
     def query(sql,args=(),**kwargs):
-        if sql.startswith('select'): return files.get(args[0])
+        if sql.startswith('select'):
+            lookups.append(args[0])
+            return files.get(args[0])
         files[args[0]]={'path':args[0]}
     def transport(request):
         path=request.url.path.split('research-files/')[1]
         if request.method=='POST': objects[path]=request.content;uploads.append(path);return httpx.Response(200)
+        downloads.append(path)
         return httpx.Response(200,content=objects[path])
     store.query=query;store.http=httpx.Client(transport=httpx.MockTransport(transport))
     image='data:image/png;base64,aW1hZ2U='
     value={'drawing':image,'nested':[image,{'text':'unchanged'}]}
     packed=store.pack(value)
-    assert len(uploads)==1 and 'aW1hZ2U=' not in json.dumps(packed)
+    assert len(lookups)==len(uploads)==1 and 'aW1hZ2U=' not in json.dumps(packed)
     assert store.unpack(packed)==value
+    assert len(downloads)==1
     store.http.close()
+
+
+def test_feedback_storage_reuses_lock_connection_and_batches_archive(tmp_path, monkeypatch):
+    store = Store.__new__(Store)
+    store.dsn = 'test'
+    store._locked_connection = ContextVar('test_locked_connection', default=None)
+    connections = []
+    calls = []
+
+    class Connection:
+        closed = False
+        def execute(self, sql, args):
+            calls.append((sql.strip().split()[1], args))
+            return SimpleNamespace(description=True, fetchone=lambda: {'acquired': True})
+        def transaction(self):
+            calls.append(('transaction',))
+            return nullcontext()
+        def cursor(self):
+            def executemany(sql, rows):
+                calls.append(('batch', [(rid, name, data.obj) for rid, name, data in rows]))
+            return nullcontext(SimpleNamespace(executemany=executemany))
+
+    def connect(*args, **kwargs):
+        assert kwargs['autocommit']
+        connection = Connection()
+        connections.append(connection)
+        return nullcontext(connection)
+
+    monkeypatch.setattr(storage.psycopg, 'connect', connect)
+    (tmp_path/'tutor.prompt.md').write_text('A prompt')
+    (tmp_path/'performance.json').write_text('{"calls":1}')
+    (tmp_path/'commit.json').write_text('{}')
+    (tmp_path/'screenshot.png').write_bytes(b'image')
+    with pytest.raises(RuntimeError, match='test rollback'):
+        with store.lock('session'):
+            assert store.owns_session('session', 'participant')
+            store.archive('request', tmp_path)
+            assert len(connections) == 1
+            raise RuntimeError('test rollback')
+    assert ('batch', [('request', 'performance.json', {'calls': 1}),
+                      ('request', 'tutor.prompt.md', 'A prompt')]) in calls
+    assert calls[-1] == ('pg_advisory_unlock(hashtextextended(%s,0))', ('session',))
+    store.owns_session('session', 'participant')
+    assert len(connections) == 2
 
 
 def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):

@@ -1,6 +1,7 @@
 """Backend-only Postgres records and content-addressed private image storage."""
 import base64
 from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import json
 import os
@@ -12,6 +13,10 @@ import httpx
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+
+
+ARTIFACT_UPSERT = '''insert into research.artifacts(request_id,name,data) values(%s,%s,%s)
+                     on conflict(request_id,name) do update set data=excluded.data'''
 
 
 class BusyError(ValueError):
@@ -29,12 +34,22 @@ class Store:
         self.manifest = json.loads((Path(__file__).parent / 'runtime_manifest.json').read_text())
         self.manifest['deployment_commit'] = os.getenv('RENDER_GIT_COMMIT', 'local')
         self.http = httpx.Client(timeout=60, headers={'apikey': self.key, 'Authorization': 'Bearer ' + self.key})
+        self._locked_connection = ContextVar('locked_session_connection', default=None)
 
     def close(self):
         self.http.close()
 
+    @contextmanager
+    def connection(self):
+        locked = self._locked_connection.get()
+        if locked is not None:
+            yield locked
+            return
+        with psycopg.connect(self.dsn, connect_timeout=10, autocommit=True, row_factory=dict_row) as connection:
+            yield connection
+
     def query(self, sql, args=(), *, one=False):
-        with psycopg.connect(self.dsn, connect_timeout=10, row_factory=dict_row) as connection:
+        with self.connection() as connection:
             result = connection.execute(sql, args)
             if result.description:
                 return result.fetchone() if one else result.fetchall()
@@ -43,22 +58,33 @@ class Store:
     def lock(self, sid):
         # One Render instance, session-pooler/direct connection (not transaction
         # pooler): a DB advisory lock also protects against overlapping requests.
-        with psycopg.connect(self.dsn, connect_timeout=10, autocommit=True) as connection:
-            acquired = connection.execute('select pg_try_advisory_lock(hashtextextended(%s,0))', (sid,)).fetchone()[0]
+        with self.connection() as connection:
+            acquired = connection.execute(
+                'select pg_try_advisory_lock(hashtextextended(%s,0)) as acquired', (sid,)).fetchone()['acquired']
             if not acquired:
                 raise BusyError('This session is already processing a request. Please wait.')
+            token = self._locked_connection.set(connection)
             try:
                 yield
             finally:
-                connection.execute('select pg_advisory_unlock(hashtextextended(%s,0))', (sid,))
+                self._locked_connection.reset(token)
+                if not connection.closed:
+                    connection.execute('select pg_advisory_unlock(hashtextextended(%s,0))', (sid,))
 
     def pack(self, value):
         """Losslessly replace image data URLs with private-file references."""
+        return self._pack(value, {})
+
+    def _pack(self, value, images):
         if isinstance(value, dict):
-            return {k: self.pack(v) for k, v in value.items()}
+            return {k: self._pack(v, images) for k, v in value.items()}
         if isinstance(value, (list, tuple)):
-            return [self.pack(v) for v in value]
-        if isinstance(value, str) and re.fullmatch(r'data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+', value):
+            return [self._pack(v, images) for v in value]
+        if isinstance(value, str) and value.startswith('data:image/'):
+            if value in images:
+                return images[value]
+            if not re.fullmatch(r'data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+', value):
+                return value
             header, body = value.split(',', 1)
             raw = base64.b64decode(body.replace('\r','').replace('\n',''), validate=True)
             mime = header[5:-7]
@@ -71,19 +97,26 @@ class Store:
                 response.raise_for_status()
                 self.query('insert into research.files(path,mime_type,bytes,sha256) values(%s,%s,%s,%s) on conflict do nothing',
                            (path, mime, len(raw), digest))
-            return {'$image': {'path': path, 'header': header}}
+            images[value] = {'$image': {'path': path, 'header': header}}
+            return images[value]
         return value
 
     def unpack(self, value):
+        return self._unpack(value, {})
+
+    def _unpack(self, value, images):
         if isinstance(value, dict):
             if set(value) == {'$image'}:
                 image = value['$image']
-                response = self.http.get(self.url + '/storage/v1/object/authenticated/' + quote(self.bucket) + '/' + image['path'])
-                response.raise_for_status()
-                return image['header'] + ',' + base64.b64encode(response.content).decode()
-            return {k: self.unpack(v) for k, v in value.items()}
+                path = image['path']
+                if path not in images:
+                    response = self.http.get(self.url + '/storage/v1/object/authenticated/' + quote(self.bucket) + '/' + path)
+                    response.raise_for_status()
+                    images[path] = base64.b64encode(response.content).decode()
+                return image['header'] + ',' + images[path]
+            return {k: self._unpack(v, images) for k, v in value.items()}
         if isinstance(value, list):
-            return [self.unpack(v) for v in value]
+            return [self._unpack(v, images) for v in value]
         return value
 
     def participant(self, pid, name):
@@ -115,13 +148,21 @@ class Store:
         result = self.query('select * from research.sessions where id=%s and participant_id=%s', (sid, pid), one=True)
         return self.unpack(result) if result else None
 
+    def owns_session(self, sid, pid):
+        return self.query('select 1 from research.sessions where id=%s and participant_id=%s', (sid, pid), one=True) is not None
+
+    def feedback_session(self, sid, pid):
+        result = self.query('select state,pending_evaluation from research.sessions where id=%s and participant_id=%s',
+                            (sid, pid), one=True)
+        return self.unpack(result) if result else None
+
     def latest(self, pid):
         return self.query('select id from research.sessions where participant_id=%s and state is not null order by updated_at desc limit 1',
                           (pid,), one=True)
 
     def start_request(self, rid, sid, kind, data):
         packed = self.pack(data)
-        with psycopg.connect(self.dsn, connect_timeout=10) as connection:
+        with self.connection() as connection, connection.transaction():
             connection.execute('insert into research.requests(id,session_id,kind,input) values(%s,%s,%s,%s)',
                                (rid, sid, kind, Jsonb(packed)))
             # Student text is retained even when a later Agent fails.
@@ -132,8 +173,8 @@ class Store:
                                 Jsonb({'trigger': kind, 'explanation': data.get('explanation', '')})))
 
     def finish_request(self, rid, sid, data, reply, state):
-        packed_state, packed_reply = self.pack(state), self.pack(reply)
-        with psycopg.connect(self.dsn, connect_timeout=10) as c:
+        packed_state, packed_reply = self.pack([state, reply])
+        with self.connection() as c, c.transaction():
             c.execute('''update research.sessions set state=%s,pending_evaluation=null,updated_at=now()
                          where id=%s and (state is null or (state->>'version')::integer<%s)''',
                       (Jsonb(packed_state), sid, state['version']))
@@ -170,8 +211,7 @@ class Store:
                    (sid, key, kind, Jsonb(self.pack(data))))
 
     def artifact(self, rid, name, data):
-        self.query('''insert into research.artifacts(request_id,name,data) values(%s,%s,%s)
-                      on conflict(request_id,name) do update set data=excluded.data''', (rid, name, Jsonb(self.pack(data))))
+        self.query(ARTIFACT_UPSERT, (rid, name, Jsonb(self.pack(data))))
 
     def call(self, record):
         self.query('''insert into research.agent_calls
@@ -185,10 +225,17 @@ class Store:
                    (record.get('elapsed_seconds'), record['status']))
 
     def archive(self, rid, directory):
-        for path in sorted(Path(directory).rglob('*')):
+        directory = Path(directory)
+        records = []
+        for path in sorted(directory.rglob('*')):
             if path.is_file() and path.suffix in {'.json', '.md'} and path.name != 'commit.json':
                 text = path.read_text()
-                self.artifact(rid, str(path.relative_to(directory)), json.loads(text) if path.suffix == '.json' else text)
+                records.append((str(path.relative_to(directory)), json.loads(text) if path.suffix == '.json' else text))
+        if not records:
+            return
+        rows = [(rid, name, Jsonb(data)) for name, data in self.pack(records)]
+        with self.connection() as connection, connection.transaction(), connection.cursor() as cursor:
+            cursor.executemany(ARTIFACT_UPSERT, rows)
 
     def interrupt_old_requests(self):
         self.query("update research.requests set status='interrupted',finished_at=now() where status='running'")

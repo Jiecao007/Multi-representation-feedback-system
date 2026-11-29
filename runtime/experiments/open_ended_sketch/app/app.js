@@ -8,7 +8,7 @@ let referenceDraft=null,currentDrawingVersion=1,activeMechanism=null,traceIds=nu
 let editEnabled=false,awaitingRevisionReason=false,revisionAuth=null;
 let questionFigure='',questionFigureSource='',questionRevision=0,figureBusy=false;
 let submissionNoticeActive=false;
-let shadeMode='';
+let shadeMode='',arrowDraft=null;
 function canEdit(){return FeedbackWorkflow.canEdit({editEnabled,scene,uploadBusy,chatBusy,referenceDraft,originalMode});}
 function svg(tag,attrs={},text,parent=canvas){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;parent.append(e);return e;}
 function message(text,role='assistant',error=false,targets=[],tone='next',snapshot=null,drawingVersion=currentDrawingVersion,action='highlight',mechanism=null){
@@ -115,6 +115,13 @@ function buttons(){
  if(!editing){
   shadeMode='';$('shadeStatus').hidden=true;
  }
+ if(!editing||screen!=='feedback')cancelArrow();
+ const drawingArrow=!!arrowDraft;
+ $('connect').setAttribute('aria-pressed',String(drawingArrow));
+ $('arrowTools').hidden=!drawingArrow;
+ $('connectByName').hidden=!drawingArrow||scene.objects.length<2;
+ $('arrowHint').textContent=arrowDraft?.tail?'Click where the arrowhead should go.':'Drag from tail to tip, or click both points.';
+ canvas.dataset.drawingArrow=String(drawingArrow);
  for(const [id,mode] of [['shadeRegion','shade'],['clearShading','clear']]){
   $(id).disabled=!editing;$(id).setAttribute('aria-pressed',String(shadeMode===mode));
  }
@@ -134,7 +141,7 @@ function buttons(){
  $('exitRevision').disabled=!feedbackSession||chatBusy||uploadBusy||!!revisionAuth;
  $('exitRevision').textContent=revisionAuth?.enabled===false?'Exiting…':'Exit revision';
  updateExportAvailability();
- $('addNote').disabled=!editing;$('connect').disabled=!editing||scene.objects.length<2;
+ $('addNote').disabled=!editing;$('connect').disabled=!editing;
  for(const id of ['submitImage','examples','task','taskFigure','clearTaskFigure','goals','file','explanation','newSubmission'])$(id).disabled=chatBusy||uploadBusy||figureBusy||!!revisionAuth;
  for(const b of document.querySelectorAll('.suggestions button'))b.disabled=!canFeedback||!feedbackSession||(b.dataset.intent==='begin_revision'&&editEnabled);
  $('revisionExplanation').disabled=!editEnabled||chatBusy||uploadBusy||!!referenceDraft||!!revisionAuth;
@@ -164,6 +171,7 @@ if(canEdit()&&relation(selected)){
  }
 }
 if(focusBounds)svg('rect',{x:focusBounds.x-12,y:focusBounds.y-12,width:focusBounds.width+24,height:focusBounds.height+24,rx:8,class:'feedback-frame'},undefined,root);
+updateArrowPreview();
 if(activeMechanism)renderMechanism();
 $('selectedName').textContent=relation(selected)?connectionName(selected):(selected?displayName(object(selected)):'Select a part to explore it.');buttons();}
 function stop(){playing=false;traceIds=null;activeMechanism=null;cancelAnimationFrame(raf);$('play').textContent='▷ Follow arrows';$('mechanismNotice').hidden=true;canvas.classList.remove('mechanism-playing');canvas.querySelectorAll('.flow-dot,.mechanism-overlay').forEach(e=>e.remove());}
@@ -243,11 +251,43 @@ $('exitRevision').onclick=endRevision;
 
 function load(data){clearSubmissionNotice();showQuestion(data);revision++;revisionAuth=null;caseExportRequest=null;interactionLog=[];initialExplanation=null;$('caseExportStatus').textContent='';stop();referenceDraft=null;currentDrawingVersion=1;payload=data;initial=G.copy(data.scene);scene=G.copy(initial);anchors=G.anchors(scene);selected='';highlight.clear();conversation=[];feedbackSession='';committed=null;editEnabled=false;awaitingRevisionReason=false;feedbackTurns=[];editEvents=[];reviewRows=[];editHistory=[];focusIds=[];lastTap=null;$('messages').replaceChildren();$('sceneTitle').textContent=scene.title;$('original').src=data.original;$('submissionPreview').src=data.original;$('submissionPreview').hidden=false;$('previewEmpty').hidden=true;$('previewCaption').textContent=scene.title;$('referenceNotice').hidden=true;$('empty').hidden=true;$('busy').hidden=true;$('learningGoal').textContent='Preparing your goal…';fit();setView(false);draw();updateDraft();$('canvasHint').textContent='Select a part to inspect it · Show replays the matching visual feedback.';$('chatStatus').textContent='A space to explain, explore, and revise.';}
 function point(event){const p=canvas.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform($('sceneRoot').getScreenCTM().inverse());}
+function cancelArrow(){
+ const pointer=arrowDraft?.pointer;
+ arrowDraft=null;
+ if(pointer&&canvas.hasPointerCapture(pointer.id))canvas.releasePointerCapture(pointer.id);
+ $('arrowPreview')?.remove();
+ $('arrowTail')?.remove();
+}
+function updateArrowPreview(){
+ if(!arrowDraft?.tail)return;
+ const {tail,tip}=arrowDraft;
+ const [start,end]=G.connectionPoints(tail,tip);
+ const line=$('arrowPreview')||svg('line',{id:'arrowPreview',class:'arrow-preview','marker-end':'url(#arrow)'},undefined,$('sceneRoot'));
+ for(const [name,value] of Object.entries({x1:start.x,y1:start.y,x2:end.x,y2:end.y}))line.setAttribute(name,value);
+ if(!$('arrowTail'))svg('circle',{id:'arrowTail',cx:start.x,cy:start.y,r:4,class:'arrow-tail'},undefined,$('sceneRoot'));
+}
+function finishArrow(event){
+ const {pointer,tail}=arrowDraft;
+ if(pointer?.id!==event.pointerId)return;
+ arrowDraft.pointer=null;
+ if(event.type==='pointercancel'||!canEdit()){cancelArrow();buttons();return;}
+ const moved=Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>=5;
+ if(!moved&&!pointer.hasTail){buttons();return;}
+ const points=G.connectionPoints(tail,point(event)),[start,end]=points;
+ if(Math.hypot(end.x-start.x,end.y-start.y)<1){buttons();return;}
+ pushEdit();cancelArrow();
+ let from=E.endpointTarget(scene,start,0),to=E.endpointTarget(scene,end,0);
+ if(from===to)from=to=null;
+ const position={x:(start.x+end.x)/2,y:Math.max(0,(start.y+end.y)/2-12)};
+ const r=connectionRecord('connection_'+crypto.randomUUID(),from,to,'forward',points,'',position,'#7354AA');
+ storeConnection(r,'straight');draw();
+}
 function shadeNotice(text,outcome=''){
  const status=$('shadeStatus');status.textContent=text;status.dataset.outcome=outcome;status.hidden=!text;
 }
 for(const [id,mode] of [['shadeRegion','shade'],['clearShading','clear']])$(id).onclick=()=>{
  if(!canEdit())return;
+ cancelArrow();
  shadeMode=shadeMode===mode?'':mode;
  shadeNotice(shadeMode==='shade'?'Click inside an enclosed region to shade it.':
   shadeMode==='clear'?'Click an existing shaded area to clear it.':'');
@@ -269,6 +309,14 @@ function shadeClick(event){
  shadeNotice(text[result.status],result.status);draw();buttons();
 }
 canvas.addEventListener('pointerdown',e=>{
+ if(arrowDraft&&canEdit()){
+  if(e.button!==0||e.isPrimary===false||arrowDraft.pointer)return;
+  const tip=point(e);
+  arrowDraft.pointer={id:e.pointerId,x:e.clientX,y:e.clientY,hasTail:!!arrowDraft.tail};
+  arrowDraft.tail??=tip;arrowDraft.tip=tip;
+  canvas.setPointerCapture(e.pointerId);updateArrowPreview();e.preventDefault();
+  return;
+ }
  if(shadeMode&&canEdit()){
   if(e.button===0&&e.isPrimary!==false){tapId='';lastTap=null;shadeClick(e);e.preventDefault();}
   return;
@@ -282,13 +330,19 @@ canvas.addEventListener('pointerdown',e=>{
  canvas.setPointerCapture(e.pointerId);draw();e.preventDefault();
 });
 canvas.addEventListener('pointermove',e=>{
+ if(arrowDraft){
+  if(arrowDraft.tail&&canEdit()&&e.isPrimary!==false){arrowDraft.tip=point(e);updateArrowPreview();}
+  return;
+ }
  if(!drag||!canEdit()){drag=null;return;}const p=point(e),dx=p.x-drag.x,dy=p.y-drag.y;
  if(drag.control)G.reshapeRelationControl(scene,drag.id,drag.control.index,drag.control.point.x+dx,drag.control.point.y+dy,anchors);
  else if(drag.end)G.reshapeRelation(scene,drag.id,drag.end,drag.endpoint.x+dx,drag.endpoint.y+dy,anchors);
  else G.move(scene,drag.id,drag.b.x+dx,drag.b.y+dy,anchors);
  draw();
 });
-function endDrag(event){const id=drag?.id||tapId,o=object(id),r=relation(id);tapId='';
+function endDrag(event){
+ if(arrowDraft){finishArrow(event);return;}
+ const id=drag?.id||tapId,o=object(id),r=relation(id);tapId='';
  const moved=drag&&JSON.stringify(G.exportScene(scene,anchors))!==JSON.stringify(drag.snapshot.scene);
  if(moved){
   if(r&&!drag.control)for(const end of drag.end?[drag.end]:['source','target'])E.reattach(scene,id,end,anchors);
@@ -341,7 +395,28 @@ function renderLibrary(){const topic=catalog.topics.find(t=>t.id===$('libraryTop
 $('openLibrary').onclick=async()=>{if(!canEdit())return;try{if(!catalog){catalog=await api('/catalog.json');$('libraryTopic').replaceChildren(...catalog.topics.map(t=>new Option(t.label,t.id)));}if(!canEdit())return;renderLibrary();$('libraryDialog').showModal();}catch(e){message('The object library could not be opened. '+e.message,'assistant',true);}};$('libraryTopic').onchange=renderLibrary;$('closeLibrary').onclick=()=>$('libraryDialog').close();
 
 function openConnection(id=''){if(!canEdit())return;connectionId=id;const r=relation(id);for(const target of ['connectionFrom','connectionTo']){$(target).replaceChildren(new Option('Unresolved endpoint',''));for(const o of scene.objects)$(target).add(new Option(displayName(o),o.id));}$('connectionFrom').value=r?.source||object(selected)?.id||scene.objects[0]?.id||'';$('connectionTo').value=r?.target||scene.objects.find(o=>o.id!==$('connectionFrom').value)?.id||'';if(r){$('connectionFrom').value=r.source||'';$('connectionTo').value=r.target||'';}$('connectionLabel').value=r?.verbatim_text||'';$('connectionShape').value=r?G.connectionShape(G.points(scene,r,anchors)):'straight';$('connectionDirection').value=r?.direction==='uncertain'?'none':r?.direction||'forward';$('connectionHeading').textContent=r?'Edit '+connectionName(id):'Connect two parts';$('connectionDialog').showModal();}
-$('connect').onclick=()=>openConnection();$('editConnection').onclick=()=>openConnection(selected);$('cancelConnection').onclick=()=>$('connectionDialog').close();
+function connectionRecord(id,source,target,direction,points,text,labelPosition,color){
+ return {id,source,target,direction,points,verbatim_text:text,label_position:labelPosition,
+  interpretation:'Connection explicitly edited by the student.',origin:'student',confidence:1,
+  evidence:'Student submitted a workspace connection.',ambiguity:source&&target?'':'An endpoint is unresolved.',color};
+}
+function storeConnection(r,shape){
+ const index=scene.relations.findIndex(existing=>existing.id===r.id);
+ if(index<0)scene.relations.push(r);else scene.relations[index]=r;
+ selected=r.id;
+ recordEdit('connect',r.id,{source:r.source,target:r.target,label:r.verbatim_text,direction:r.direction,shape});
+}
+$('connect').onclick=()=>{
+ if(!canEdit())return;
+ if(arrowDraft)cancelArrow();
+ else{stop();shadeMode='';shadeNotice('');lastTap=null;tapId='';arrowDraft={};}
+ buttons();
+};
+$('cancelArrow').onclick=()=>{cancelArrow();buttons();$('connect').focus();};
+$('connectByName').onclick=()=>{cancelArrow();buttons();openConnection();};
+$('editConnection').onclick=()=>{cancelArrow();buttons();openConnection(selected);};
+$('cancelConnection').onclick=()=>$('connectionDialog').close();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&arrowDraft){e.preventDefault();$('cancelArrow').click();}});
 $('connectionForm').onsubmit=e=>{
  e.preventDefault();if(!canEdit())return;pushEdit();scene=G.exportScene(scene,anchors);anchors=G.anchors(scene);
  const old=relation(connectionId),from=$('connectionFrom').value||null,to=$('connectionTo').value||null,shape=$('connectionShape').value;
@@ -351,9 +426,9 @@ $('connectionForm').onsubmit=e=>{
  }
  const a=old?.points[0]||G.center(object(from))||{x:400,y:450},b=old?.points.at(-1)||G.center(object(to))||{x:600,y:450},preserve=old&&G.connectionShape(old.points)===shape;
  const ps=preserve?G.copy(old.points):G.connectionPoints(a,b,shape),middle=ps[Math.floor(ps.length/2)],label=preserve?G.copy(old.label_position):{x:shape==='straight'?(a.x+b.x)/2:middle.x,y:Math.max(0,(shape==='straight'?(a.y+b.y)/2:middle.y)-12)};
- const r={id:connectionId||'connection_'+crypto.randomUUID(),source:from,target:to,direction:$('connectionDirection').value,points:ps,verbatim_text:$('connectionLabel').value.trim(),label_position:label,interpretation:'Connection explicitly edited by the student.',origin:'student',confidence:1,evidence:'Student submitted a workspace connection.',ambiguity:from&&to?'':'An endpoint is unresolved.',color:old?.color||null};
- if(old)scene.relations[scene.relations.findIndex(v=>v.id===old.id)]=r;else scene.relations.push(r);
- selected=r.id;recordEdit('connect',r.id,{source:from,target:to,label:r.verbatim_text,direction:r.direction,shape});$('connectionDialog').close();draw();
+ const r=connectionRecord(connectionId||'connection_'+crypto.randomUUID(),from,to,$('connectionDirection').value,
+  ps,$('connectionLabel').value.trim(),label,old?.color||null);
+ storeConnection(r,shape);$('connectionDialog').close();draw();
 };
 
 function learningRequirements(){return $('goals').value.split('\n').map(s=>s.trim()).filter(Boolean);}

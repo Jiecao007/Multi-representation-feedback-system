@@ -134,6 +134,12 @@ button,input,textarea,select{font-size:16px}
 #shadeColor{width:32px;height:30px;padding:2px;border:1px solid #d9cfea;border-radius:5px;background:#fff}
 .tools button[aria-pressed="true"]{background:#eee6f8;border-color:#7354aa;color:#452e72}
 .shade-status{margin:0;padding:5px 12px;color:#452e72;font-size:.88rem}
+.arrow-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;padding:5px 12px;color:#452e72;font-size:.88rem}
+.arrow-tools span{flex:1 1 180px}
+.arrow-tools button{padding:4px 8px}
+#canvas[data-drawing-arrow="true"],#canvas[data-drawing-arrow="true"] :is(.object,.relation,.relation-endpoint,.relation-control){cursor:crosshair}
+.arrow-preview{stroke:#7354aa;stroke-width:2.5;stroke-dasharray:5 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.arrow-tail{fill:#7354aa;pointer-events:none}
 #canvas[data-shading]:not([data-shading=""]),#canvas[data-shading]:not([data-shading=""]) *{cursor:crosshair}
 .tools button,.segmented button,.selection-bar button,.guidance button,.reference-notice button{font-size:16px;padding:6px 8px}
 .selection-bar,.guidance,.reference-notice{font-size:16px}
