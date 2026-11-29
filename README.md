@@ -5,7 +5,7 @@ Draw to Explore gives learners feedback on open-ended math and science tasks. It
 ## Enter the workspace
 
 Enter your name on the home page to open the example picker. You can choose one
-of the four examples, upload a drawing, or select **Continue last session**
+of the two examples, upload a drawing, or select **Continue last session**
 when work has been saved. Refreshing an open session restores that session.
 
 ## How feedback works
@@ -24,9 +24,7 @@ when work has been saved. Refreshing an open session restores that session.
 ## Built-in examples
 
 - **Graph `x ≤ 5` on a number line** (DrawEduMath 1507569)
-- **Model `2/3 × 3/5` with a rectangle** (DrawEduMath 1228910)
 - **Light paths in a dentist’s plane mirror** (PH_029)
-- **Measure total current in a parallel circuit** (PH_007)
 
 ## Deployed model configuration
 

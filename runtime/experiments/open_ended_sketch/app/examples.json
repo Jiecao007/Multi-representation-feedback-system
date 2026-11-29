@@ -22,42 +22,6 @@
     ]
   },
   {
-    "id": "drawedumath-1228910",
-    "title": "Math · Model 2/3 × 3/5 with a rectangle",
-    "run": "examples/drawedumath-1228910",
-    "sample": "drawedumath-1228910",
-    "sub_kcs": [
-      {
-        "id": "KC1 · fracof",
-        "content": "Taking a/b of a quantity means partitioning that quantity into b equal parts and taking a of them.",
-        "checklist": [
-          {
-            "id": "1",
-            "content": "Show 3/5 of the whole rectangle."
-          },
-          {
-            "id": "2",
-            "content": "Mark 2/3 of that portion."
-          }
-        ]
-      },
-      {
-        "id": "KC2 · fracarea",
-        "content": "A rectangle with fractional side lengths represents their product as a fraction of the area of the unit square.",
-        "checklist": [
-          {
-            "id": "3",
-            "content": "Show that the final region covers 6/15, or 2/5, of the whole rectangle."
-          },
-          {
-            "id": "4",
-            "content": "Write the matching equation (2/3) × (3/5) = 6/15, or use the equivalent result 2/5."
-          }
-        ]
-      }
-    ]
-  },
-  {
     "id": "sketchjudge-ph029-ans-02",
     "title": "Physics · Light paths in a dentist’s mirror (PH_029)",
     "run": "examples/sketchjudge-ph029-ans-02",
@@ -88,48 +52,6 @@
           {
             "id": "4",
             "content": "Point the reflected arrow from mirror to eye."
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "id": "sketchjudge-ph007",
-    "title": "Physics · Measure total current in a parallel circuit (PH_007)",
-    "run": "examples/sketchjudge-ph007",
-    "sample": "PH_007_ans_02",
-    "sub_kcs": [
-      {
-        "id": "KC1 · parallel",
-        "content": "Parallel components connect across the same pair of nodes, giving each branch a path through the supply.",
-        "checklist": [
-          {
-            "id": "1",
-            "content": "Draw the supply and two branches with L₁ and L₂ connected across the same two nodes."
-          }
-        ]
-      },
-      {
-        "id": "KC2 · switch",
-        "content": "A switch controls paths that must pass through it, so its position determines whether it controls one branch or the entire circuit.",
-        "checklist": [
-          {
-            "id": "2",
-            "content": "Place S in series in the path common to the lamps."
-          }
-        ]
-      },
-      {
-        "id": "KC3 · amm",
-        "content": "An ammeter in series with a path measures the current through that path.",
-        "checklist": [
-          {
-            "id": "3",
-            "content": "Place A₁ in series in the L₁ branch only."
-          },
-          {
-            "id": "4",
-            "content": "Place A₂ in series in the common path so it carries the total current."
           }
         ]
       }

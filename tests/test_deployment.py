@@ -557,13 +557,16 @@ def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):
     cached.mkdir()
     (cached / 'payload.json').write_text(json.dumps({'scene': {'title': 'An earlier upload'}}))
     entries=main.built_in_examples()
-    expected={'drawedumath-1507569':'1507569','drawedumath-1228910':'1228910',
-              'sketchjudge-ph029-ans-02':'PH_029','sketchjudge-ph007':'PH_007'}
+    expected={'drawedumath-1507569':'1507569','sketchjudge-ph029-ans-02':'PH_029'}
+    for retired in ('drawedumath-1228910', 'sketchjudge-ph007'):
+        assert client.get('/api/examples/'+retired).status_code==404
+        assert not (main.RUNTIME/'examples'/retired).exists()
     assert [e['id'] for e in entries]==list(expected)
     assert [e['id'] for e in client.get('/api/examples').json()]==list(expected)
     assert client.get('/api/examples/math-number-line').status_code==404
     assert client.get('/api/examples/upload_legacy_cache').status_code==404
     manifest=json.loads((HERE/'runtime_manifest.json').read_text())
+    assert manifest['examples']==list(expected)
     for entry in entries:
         response=client.get('/api/examples/'+entry['id'])
         assert response.status_code==200
