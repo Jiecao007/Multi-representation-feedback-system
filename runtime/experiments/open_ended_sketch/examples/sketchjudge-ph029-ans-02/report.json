@@ -9,6 +9,7 @@
     "simplifications": [
       "Notebook ruling, paper texture and fine handwriting variations are simplified."
     ],
-    "prior_model_attempt": "Truncated JSON; failed receipt reservation retained."
+    "prior_model_attempt": "Truncated JSON; failed receipt reservation retained.",
+    "geometry_correction": "The shared ray endpoint and the adjoining dashed stroke were aligned to the traced mirror surface at the visible contact. Both submitted arrow directions were preserved."
   }
 ]

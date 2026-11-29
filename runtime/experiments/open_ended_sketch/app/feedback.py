@@ -281,7 +281,8 @@ def _public(turn,state,trigger,evaluated,reply_focus):
     action,delivery=turn.visual_action,turn.visual_delivery
     if action=='none' or not (ids or ack_ids or turn.mechanism_paths):
         action=delivery='none';ids=[];ack_ids=[]
-    elif delivery=='none':
+    else:
+        # Any grounded cue in the current reply is delivered with its text.
         delivery='automatic'
     instruction=turn.edit_instruction.strip()
     if instruction:
@@ -314,7 +315,8 @@ def _public(turn,state,trigger,evaluated,reply_focus):
     return dict(content=' '.join(value for value in (acknowledgment,follow) if value),follow_up=follow,
         acknowledgment=acknowledgment,acknowledgment_ids=ack_ids,review=state['review'],
         focus_id=ids[0] if ids else '',focus_ids=ids,highlight_ids=ack_ids or ids,
-        talk_move=move,talk_moves=turn.talk_moves,stage=state['stage'],current_issue_id=issue,
+        talk_move=move,talk_moves=turn.talk_moves,scaffolding_level=turn.scaffolding_level,
+        stage=state['stage'],current_issue_id=issue,
         phase='feed-up' if move=='clarify_goals' else 'feed-forward' if move in {'propose_revision_plan','invite_dialogue'} else 'feedback',
         next_focus_kind='none' if not current else 'gap',
         criterion=current.get('criterion','') if current else '',
@@ -467,7 +469,8 @@ def handle(data,client,artifact_root,model,question_image=None,dialogue_model='g
             api_calls=len(calls.records),agents_called=[item['stage'] for item in calls.records],model=tutor_model,
             elapsed_seconds=round(time.perf_counter()-started,3))
         state['turns']=(state.get('turns',[])+[dict(student=context['message'],content=public['content'],talk_move=public['talk_move'],
-            talk_moves=public['talk_moves'],issue_id=state['current_issue_id'],version=state['version'],trigger=trigger,stage=public['stage'],
+            talk_moves=public['talk_moves'],scaffolding_level=turn.scaffolding_level,
+            issue_id=state['current_issue_id'],version=state['version'],trigger=trigger,stage=public['stage'],
             edit_instruction=turn.edit_instruction,drawing_version=state['drawing_version'])])
         state['last_question_target']=turn.question_target
         calls.save('session.json',state)

@@ -481,6 +481,22 @@ def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):
         assert payload['original'].startswith('data:image/') and payload['scene']['objects']
         assert payload['question']['id']==expected[entry['id']] and payload['sub_kcs']
         assert not Path(payload['record']['original_path']).is_absolute()
+        if payload['question']['id'] == 'PH_029':
+            scene = payload['scene']
+            incoming, outgoing = scene['relations']
+            assert incoming['target'] == outgoing['source'] == 'mirror'
+            assert incoming['direction'] == outgoing['direction'] == 'forward'
+            junction = incoming['points'][-1]
+            assert junction == outgoing['points'][0]
+            mirror = next(obj for obj in scene['objects'] if obj['id'] == 'mirror')
+            box = mirror['bbox']
+            (ax, ay), (bx, by) = [
+                (box['x'] + box['width'] * p['x'] / 1000, box['y'] + box['height'] * p['y'] / 1000)
+                for p in mirror['glyph'][0]['points']
+            ]
+            t = (junction['x'] - ax) / (bx - ax)
+            assert 0 < t < 1
+            assert junction['y'] == pytest.approx(ay + t * (by - ay), abs=0.001)
     assert not (main.RUNTIME/'simulated_students').exists()
     for name,digest in manifest['source_sha256'].items():
         if name.startswith('prompts/'):

@@ -78,14 +78,16 @@ def build_runtime(staged):
     assert text.count(example) == 1, 'Review the example selector before rebuilding.'
     text = text.replace(example, '').replace('<h2>Task</h2>', '<h2>Task</h2>' + example.replace('Or try an example', 'Choose an example'))
     path.write_text(text)
-    # The checked-in catalogue pins the approved drawings, rubric, and display titles.
+    # The checked-in catalogue pins the rubric and display titles. If a curated
+    # scene has a workspace bundle, package that bundle for both entry points.
     catalogue = json.loads((TARGET / 'app/examples.json').read_text())
     entries = {entry['id']: entry for entry in catalogue}
     for example_id in EXAMPLES:
         relative = Path('examples') / example_id
         if entries[example_id]['run'] != relative.as_posix():
             raise ValueError(f'Unexpected example directory for {example_id}.')
-        shutil.copytree(TARGET / relative, staged / relative)
+        source_bundle = SOURCE / relative
+        shutil.copytree(source_bundle if source_bundle.is_dir() else TARGET / relative, staged / relative)
     portable = [entries[example_id] for example_id in EXAMPLES]
     (staged / 'app/examples.json').write_text(json.dumps(portable, ensure_ascii=False, indent=2))
     return {

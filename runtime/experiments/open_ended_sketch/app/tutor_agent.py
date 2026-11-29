@@ -6,7 +6,6 @@ from model_config import role_effort
 from prompt_templates import compile_prompt, input_context
 
 PROMPT = Path(__file__).resolve().parents[1] / 'prompts/feedback_tutor.md'
-EXAMPLES = PROMPT.with_name('feedback_move_examples.md')
 
 
 def process_tutor_type(context):
@@ -16,11 +15,6 @@ def process_tutor_type(context):
     transient workflow label. The application owns issue identity and tool state.
     """
     return TutorRuntimeTurn
-
-
-def select_examples(context):
-    """Every move keeps its definition followed by one or two concise examples."""
-    return EXAMPLES.read_text()
 
 
 class TutorAgent:
@@ -35,7 +29,7 @@ class TutorAgent:
                            'not evidence of student understanding.', question_image))
             # Task-image bytes occur only in the multimodal attachment.
             context['task']['question_image'] = {'attachment': 'TASK FIGURE'}
-        instructions = compile_prompt(PROMPT.read_text(), context) + '\n\n' + select_examples(context)
+        instructions = compile_prompt(PROMPT.read_text(), context)
         result = self.calls.call('tutor', instructions, context, process_tutor_type(context),
                                  self.model, self.effort, max_output_tokens=2200, images=images)
         return result.to_tutor_turn()

@@ -179,6 +179,10 @@
     const activeMoves = Array.isArray(feedback.talk_moves) && feedback.talk_moves.length ? feedback.talk_moves : [feedback.talk_move];
     const labels = [...new Set(activeMoves)].map(id => moves[id]).filter(Boolean);
     if (labels.length) rows.push([labels.length > 1 ? 'Moves' : 'Move', labels.join(' + ')]);
+    if (feedback.scaffolding_level === null) rows.push(['Scaffolding level', 'Non-instructional']);
+    if (['low', 'medium', 'high'].includes(feedback.scaffolding_level)) {
+      rows.push(['Scaffolding level', feedback.scaffolding_level]);
+    }
     if (phases[feedback.phase]) rows.push(['Function', phases[feedback.phase]]);
     if (stages[feedback.stage]) rows.push(['Stage', stages[feedback.stage]]);
     if (Number.isInteger(feedback.drawing_version) && feedback.drawing_version >= 0) rows.push(['Submitted version', String(feedback.drawing_version)]);

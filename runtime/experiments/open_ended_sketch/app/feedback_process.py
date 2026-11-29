@@ -406,6 +406,18 @@ def process_contract(state, message, trigger, intent, reviewed=False):
     )
     general_focus = not review_requested and (phase in {'highlight', 'core-learning'}
                     or phase in {'help', 'goals'} and not applied_work and not resolved)
+    question_rule = 'Use the current response and the active feedback phase.'
+    if phase == 'highlight':
+        question_rule = (
+            'Ask one question about the specific transferable relationship in the current core concept. '
+            'It should be answerable with the task and drawing hidden. An acknowledgment may name a visible strength. '
+            'Save questions about the task objects, drawing marks and checklist performance for the applied phase.'
+        )
+    elif general_focus:
+        question_rule = (
+            'Elicit or develop one idea about the transferable relationship in the current core concept. '
+            'After the opening, an example or the task can help the learner reason about that relationship.'
+        )
     return dict(process_phase=phase, expected_stage=stage, allowed_stages=stages, allowed_moves=list(moves),
                 required_talk_moves=moves[:] if phase == 'highlight' else [],
                 guidance_policy_version=GUIDANCE_POLICY_VERSION,
@@ -419,8 +431,7 @@ def process_contract(state, message, trigger, intent, reviewed=False):
                 core_understanding_kind=workflow.get('core_understanding_kind', 'none'),
                 core_elicitation_issued=core_elicited,
                 core_question_scope='general_concept' if general_focus else 'current_response',
-                core_question_rule=('Elicit one learner idea about the supplied core concept and how the required representation expresses the task\'s operation, process or relationship. Keep that representational purpose in focus rather than replacing it with a broad subject quiz. Do not pre-state an answer or assume an unknown method. A drawing may anchor the idea without turning core elicitation into the active repair; no fixed checklist.'
-                                    if general_focus else 'Use the current response and the active feedback phase.'),
+                core_question_rule=question_rule,
                 core_understanding_requirement=(
                     'Record only KC understanding supported by the learner’s reasoning. The checklist records '
                     'what the submitted work shows. Continue to the current-work check when it offers a useful next step.'

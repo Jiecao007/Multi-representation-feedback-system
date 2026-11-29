@@ -97,6 +97,11 @@ and report the simplification; original crops remain available in the editor.
 
 ## Relations: visible ink before inferred meaning
 Trace visible arrows/connectors with points in their original path order.
+Locate visible contacts in whole-image coordinates before tracing separate
+items. If two rays visibly meet on a mirror, use the same endpoint for both
+and put that point on the mirror glyph's actual surface line in whole-image
+coordinates. Check the glyph after mapping it out of the object's local box.
+Keep a visible gap or crossing when the original does not show a joint.
 source is the object at the FIRST path point; target is the object at the LAST.
 direction=forward means arrowhead at LAST, backward at FIRST, both at both ends,
 none means no arrowhead, uncertain means the head cannot be resolved. Preserve

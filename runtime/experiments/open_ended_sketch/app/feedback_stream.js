@@ -10,7 +10,7 @@
    if(!line.trim())return;
    const value=JSON.parse(line);
    if(value.event==='error')throw Error(value.error||'Feedback could not finish.');
-   if(value.event==='preview'&&!completed&&typeof value.text==='string')onPreview(value.text);
+   if(value.event==='preview'&&!completed&&typeof value.text==='string')onPreview?.(value.text);
    if(value.event==='complete'){
     if(completed||!value.response)throw Error('Invalid feedback completion.');
     completed=true;result=value.response;

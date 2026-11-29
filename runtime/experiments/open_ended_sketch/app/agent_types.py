@@ -175,10 +175,14 @@ class LegacyMoveEvidence(Strict):
     plan_mode: Literal['invite','provide'] = 'provide'
 
 
+ScaffoldingLevel = Literal['low', 'medium', 'high']
+
+
 class TutorTurn(Strict):
     content: str = Field(description='One clear, connected teaching contribution with one central question or action. Keep one focus; avoid piling several clauses, questions or teaching points into the reply.')
     acknowledgment: str = Field(default='', description='Optional specific recognition of an evidenced strength or real progress. Do not prepend praise or a correctness acknowledgment to every reply.')
     talk_moves: list[TalkMove] = Field(min_length=1)
+    scaffolding_level: ScaffoldingLevel | None = None
     issue_id: str = ''
     stage: Literal['recognition','core-learning','inquiry','thinking-dialogue','revision-planning','dialogue','complete'] = 'thinking-dialogue'
     focus_ids: list[str] = Field(default_factory=list, description='Existing object or relation IDs from current_diagram for this visual cue.')
@@ -200,6 +204,7 @@ class TutorTurn(Strict):
 class TutorControl(Strict):
     """Lightweight routing decisions; no move justification or evidence output."""
     talk_moves: list[TalkMove] = Field(min_length=1)
+    scaffolding_level: ScaffoldingLevel | None = Field(default=None, description='Instructional support delivered in this reply. Use null for a non-instructional turn.')
     stage: Literal['recognition','core-learning','inquiry','thinking-dialogue','revision-planning','dialogue','complete'] = 'thinking-dialogue'
     issue_id: str = ''
     edit_instruction: str = Field(default='', description='Exact visible manual-action instruction; empty for a plan invitation. After the student states an actionable plan, a brief Try your plan, then select Review changes handoff may enable editing. Tool support may implement that plan; never execute an edit or silently supply the missing repair decision.')

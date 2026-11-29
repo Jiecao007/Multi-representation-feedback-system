@@ -38,7 +38,7 @@ function feedbackMessage(response,snapshot,trigger){
  if(response.visual_delivery==='none'||!response.visual_delivery)targets=[];
  const bubble=message([ack,follow].filter(Boolean).join(' '),'assistant',false,targets,ack?'response':tone,snapshot,response.drawing_version,response.visual_action,mechanism);
  bubble.interactionEntry.trigger=trigger;
- bubble.interactionEntry.feedback=G.copy(Object.fromEntries(['talk_move','talk_moves','phase','stage','drawing_version','response_mode','next_focus_kind','visual_action','visual_delivery','revision_plan','edit_enabled','awaiting_revision_reason','revision_reason_required'].filter(key=>response[key]!==undefined).map(key=>[key,response[key]])));
+ bubble.interactionEntry.feedback=G.copy(Object.fromEntries(['talk_move','talk_moves','scaffolding_level','phase','stage','drawing_version','response_mode','next_focus_kind','visual_action','visual_delivery','revision_plan','edit_enabled','awaiting_revision_reason','revision_reason_required'].filter(key=>response[key]!==undefined).map(key=>[key,response[key]])));
  if(ack)bubble.classList.add('response-recognition');
  if(response.visual_delivery==='automatic'&&targets.length)showDiagramReference(targets,snapshot,response.drawing_version,ack?'response':tone,response.visual_action,false,false,mechanism);
 }
@@ -422,22 +422,18 @@ if(trigger==='message'&&feedbackSession&&FeedbackWorkflow.submissionRequired(tex
 clearSubmissionNotice();returnToDraft();clearFeedbackCue();chatBusy=true;buttons();const version=revision,candidate=FeedbackWorkflow.snapshotForFeedback(trigger,draftSnapshot(),committed);
 const revisionReason='';
 if(trigger==='submission'&&initialExplanation===null)initialExplanation=candidate.explanation;
-let studentBubble,streamPreview;
+let studentBubble;
 if(text){studentBubble=message(text,'user');$('chatInput').value='';}else if(trigger!=='submission')studentBubble=message(['I have finished my changes. Please review my diagram.',revisionReason&&'My reason: '+revisionReason].filter(Boolean).join(' '),'user');
 if(studentBubble){studentBubble.interactionEntry.trigger=trigger;if(trigger==='workspace-complete'){studentBubble.interactionEntry.revision_reason=revisionReason;studentBubble.interactionEntry.submitted_snapshot=G.copy(candidate);}}
 $('chatStatus').textContent=trigger==='message'?'Thinking with you…':'Reviewing your work and preparing feedback…';
 try{const subKCs=trigger==='submission'?annotatedSubKCs():undefined;
 const submissionImage=trigger==='workspace-complete'?await SubmissionImage.capture(canvas,payload.record.height/payload.record.width):null;
 if(version!==revision)return;
-const response=await FeedbackStream.request({...(submissionImage?{submission_image:submissionImage,image_base_drawing_version:currentDrawingVersion}:{}),trigger,session_id:feedbackSession,source_id:payload.record.id,original_scene:initial,scene:candidate.scene,explanation:candidate.explanation,edits:candidate.edits,task:$('task').value,goals:$('goals').value.split('\n').map(s=>s.trim()).filter(Boolean),selected_id:selected,message:text,intent,revision_reason:revisionReason,...(trigger==='submission'?{question_image:questionFigure,sub_kcs:subKCs}:{})},partial=>{
- if(version!==revision)return;
- if(!streamPreview){streamPreview=renderInteraction({role:'assistant',text:'',error:false,at:new Date().toISOString()});streamPreview.dataset.provisional='true';streamPreview.setAttribute('aria-busy','true');}
- streamPreview.querySelector('.message-text').textContent=partial;$('messages').scrollTop=$('messages').scrollHeight;
-});
-streamPreview?.remove();streamPreview=null;
+// Wait for the validated reply so the text and its canvas cue render together.
+const response=await FeedbackStream.request({...(submissionImage?{submission_image:submissionImage,image_base_drawing_version:currentDrawingVersion}:{}),trigger,session_id:feedbackSession,source_id:payload.record.id,original_scene:initial,scene:candidate.scene,explanation:candidate.explanation,edits:candidate.edits,task:$('task').value,goals:$('goals').value.split('\n').map(s=>s.trim()).filter(Boolean),selected_id:selected,message:text,intent,revision_reason:revisionReason,...(trigger==='submission'?{question_image:questionFigure,sub_kcs:subKCs}:{})});
 if(version!==revision)return;feedbackSession=response.session_id;window.CloudPersistence.rememberSession(feedbackSession);if(trigger!=='message')committed=G.copy(candidate);if(studentBubble)studentBubble.interactionEntry.drawing_version=response.drawing_version;const turn={...response,trigger,student:text,revision_reason:revisionReason,submitted_snapshot:G.copy(candidate),at:new Date().toISOString()};feedbackTurns.push(turn);conversation.push({role:'user',content:text||trigger},{role:'assistant',content:response.content});updateFeedbackHeader(response);if(response.response_mode!=='dialogue')fit();feedbackMessage(response,candidate,trigger);$('chatStatus').textContent=awaitingRevisionReason?'Explain why your ideas changed.':response.stage==='complete'?'You can finish here or return with another question.':editEnabled?'Make your changes on the canvas, then select Review changes.':response.stage==='dialogue'?'Ask a further question, or finish here.':'Share your thinking about the diagram.';
 }catch(e){if(version===revision){message(e.message,'assistant',true).interactionEntry.trigger=trigger;if(e.message.includes('session is unavailable')){feedbackSession='';committed=null;editEnabled=false;awaitingRevisionReason=false;}$('chatStatus').textContent='Your previous feedback is unchanged. Please retry.';if(text)$('chatInput').value=text;}}
-finally{streamPreview?.remove();chatBusy=false;updateDraft();buttons();}}
+finally{chatBusy=false;updateDraft();buttons();}}
 async function chat(text,intent='dialogue'){if(!text.trim()||!feedbackSession)return;await requestFeedback('message',text,intent);}
 $('reviewChanges').onclick=()=>requestFeedback(feedbackSession?'workspace-complete':'submission');$('explanation').oninput=()=>{if(scene)updateDraft();};
 $('revisionExplanation').oninput=()=>{if(!editEnabled||referenceDraft||chatBusy||uploadBusy||revisionAuth)return;$('explanation').value=$('revisionExplanation').value;updateDraft();};
