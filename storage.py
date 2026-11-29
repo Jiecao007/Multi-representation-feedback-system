@@ -34,19 +34,28 @@ class Store:
         self.manifest = json.loads((Path(__file__).parent / 'runtime_manifest.json').read_text())
         self.manifest['deployment_commit'] = os.getenv('RENDER_GIT_COMMIT', 'local')
         self.http = httpx.Client(timeout=60, headers={'apikey': self.key, 'Authorization': 'Bearer ' + self.key})
-        self._locked_connection = ContextVar('locked_session_connection', default=None)
+        self._active_connection = ContextVar('active_store_connection', default=None)
 
     def close(self):
         self.http.close()
 
     @contextmanager
     def connection(self):
-        locked = self._locked_connection.get()
-        if locked is not None:
-            yield locked
+        active = self._active_connection.get()
+        if active is not None:
+            yield active
             return
         with psycopg.connect(self.dsn, connect_timeout=10, autocommit=True, row_factory=dict_row) as connection:
             yield connection
+
+    @contextmanager
+    def reuse_connection(self):
+        with self.connection() as connection:
+            token = self._active_connection.set(connection)
+            try:
+                yield connection
+            finally:
+                self._active_connection.reset(token)
 
     def query(self, sql, args=(), *, one=False):
         with self.connection() as connection:
@@ -58,16 +67,14 @@ class Store:
     def lock(self, sid):
         # One Render instance, session-pooler/direct connection (not transaction
         # pooler): a DB advisory lock also protects against overlapping requests.
-        with self.connection() as connection:
+        with self.reuse_connection() as connection:
             acquired = connection.execute(
                 'select pg_try_advisory_lock(hashtextextended(%s,0)) as acquired', (sid,)).fetchone()['acquired']
             if not acquired:
                 raise BusyError('This session is already processing a request. Please wait.')
-            token = self._locked_connection.set(connection)
             try:
                 yield
             finally:
-                self._locked_connection.reset(token)
                 if not connection.closed:
                     connection.execute('select pg_advisory_unlock(hashtextextended(%s,0))', (sid,))
 
@@ -154,7 +161,12 @@ class Store:
     def feedback_session(self, sid, pid):
         result = self.query('select state,pending_evaluation from research.sessions where id=%s and participant_id=%s',
                             (sid, pid), one=True)
-        return self.unpack(result) if result else None
+        # Tutor reads the task figure. Evaluation receives the initial or newly
+        # submitted image from the request. Keep previous response images as
+        # private references so the session can be saved without downloading them.
+        if result and result['state'] and 'question_image' in result['state']:
+            result['state']['question_image'] = self.unpack(result['state']['question_image'])
+        return result
 
     def latest(self, pid):
         return self.query('select id from research.sessions where participant_id=%s and state is not null order by updated_at desc limit 1',

@@ -275,9 +275,19 @@ def run_feedback(pid, rid, data, emit):
     if not slots.acquire(blocking=False):
         emit({'event':'error','error':'The service is busy. Please wait and try again.'})
         return
+    request_started = time.perf_counter()
+    try:
+        with store.reuse_connection():
+            _process_feedback(pid, rid, data, emit, request_started)
+    except Exception:
+        emit({'event':'error','error':'The feedback service could not load your session. Please try again.'})
+    finally:
+        slots.release()
+
+
+def _process_feedback(pid, rid, data, emit, request_started):
     sid = None
     started = False
-    request_started = time.perf_counter()
     try:
         replay = prior_request(rid, pid)
         if replay is not None:
@@ -361,8 +371,6 @@ def run_feedback(pid, rid, data, emit):
                 pass  # Persistent disk journal remains for the next startup.
         emit({'event':'error', 'may_retry':isinstance(exc, ValueError),
               'error':str(exc) if isinstance(exc, (ValueError, BusyError)) else 'Feedback could not finish. Reload to restore saved work before retrying.'})
-    finally:
-        slots.release()
 
 
 @app.post('/api/feedback')

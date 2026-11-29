@@ -46,6 +46,7 @@ class FakeStore:
     def participant_name(self, pid): return self.participants.get(pid)
     def saved_task(self, source_id): return deepcopy(self.tasks.get(source_id))
     def lock(self, sid): return nullcontext()
+    def reuse_connection(self): return nullcontext()
     def create_session(self, sid, pid, source):
         self.sessions[sid] = dict(id=sid,participant_id=pid,source_id=source,state=None,browser_case=None,browser_sequence=0)
     def session(self, sid, pid):
@@ -476,7 +477,7 @@ def test_image_storage_roundtrip_and_deduplication(tmp_path):
 def test_feedback_storage_reuses_lock_connection_and_batches_archive(tmp_path, monkeypatch):
     store = Store.__new__(Store)
     store.dsn = 'test'
-    store._locked_connection = ContextVar('test_locked_connection', default=None)
+    store._active_connection = ContextVar('test_active_connection', default=None)
     connections = []
     calls = []
 
@@ -505,16 +506,48 @@ def test_feedback_storage_reuses_lock_connection_and_batches_archive(tmp_path, m
     (tmp_path/'commit.json').write_text('{}')
     (tmp_path/'screenshot.png').write_bytes(b'image')
     with pytest.raises(RuntimeError, match='test rollback'):
-        with store.lock('session'):
+        with store.reuse_connection():
+            store.query('select prior_request', ('request',), one=True)
             assert store.owns_session('session', 'participant')
-            store.archive('request', tmp_path)
-            assert len(connections) == 1
-            raise RuntimeError('test rollback')
+            with store.lock('session'):
+                store.archive('request', tmp_path)
+                assert len(connections) == 1
+                raise RuntimeError('test rollback')
     assert ('batch', [('request', 'performance.json', {'calls': 1}),
                       ('request', 'tutor.prompt.md', 'A prompt')]) in calls
     assert calls[-1] == ('pg_advisory_unlock(hashtextextended(%s,0))', ('session',))
     store.owns_session('session', 'participant')
     assert len(connections) == 2
+
+
+def test_feedback_load_keeps_unused_response_images_as_private_references():
+    def image(path):
+        return {'$image': {'path': path, 'header': 'data:image/png;base64'}}
+
+    store = Store.__new__(Store)
+    store.url, store.bucket = 'https://test.supabase.co', 'research-files'
+    stored = {'state': {'question_image': image('images/task'),
+                        'student_image': image('images/original'),
+                        'evaluation_image': image('images/revision')},
+              'pending_evaluation': None}
+    store.query = lambda *args, **kwargs: deepcopy(stored)
+    downloads = []
+
+    def download(request):
+        downloads.append(request.url.path.rsplit('/', 1)[-1])
+        return httpx.Response(200, content=b'fixture')
+
+    with httpx.Client(transport=httpx.MockTransport(download)) as http:
+        store.http = http
+        state = store.feedback_session('session', 'participant')['state']
+        assert downloads == ['task']
+        assert state['question_image'] == 'data:image/png;base64,Zml4dHVyZQ=='
+        assert state['student_image'] == stored['state']['student_image']
+        assert state['evaluation_image'] == stored['state']['evaluation_image']
+        assert store.pack(state)['evaluation_image'] == stored['state']['evaluation_image']
+        restored = store.session('session', 'participant')['state']
+        assert downloads == ['task', 'task', 'original', 'revision']
+        assert all(isinstance(value, str) for value in restored.values())
 
 
 def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):
