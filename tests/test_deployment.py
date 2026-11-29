@@ -4,6 +4,7 @@ from contextvars import ContextVar
 from copy import deepcopy
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -103,7 +104,8 @@ class FakeStore:
 class Usage:
     input_tokens=12
     output_tokens=8
-    def model_dump(self, **kwargs): return {'input_tokens':12,'output_tokens':8,'total_tokens':20}
+    def model_dump(self, **kwargs):
+        return {'input_tokens':12,'output_tokens':8,'total_tokens':20,'output_tokens_details':{'reasoning_tokens':0}}
 
 
 class FakeResponse:
@@ -190,7 +192,7 @@ def initial(client):
             'explanation':'My first explanation.','message':'','goals':[],'edits':[],'_request_id':str(uuid.uuid4())}
 
 
-def test_initial_chat_revision_and_server_recovery(setup):
+def test_initial_chat_revision_and_server_recovery(setup, caplog):
     client,store,delegate=setup
     data=initial(client)
     first=frames(post(client,'/api/feedback',data))
@@ -198,7 +200,18 @@ def test_initial_chat_revision_and_server_recovery(setup):
     assert [call['role'] for call in store.calls.values()]==['task_goal','evaluation','tutor']
     assert all(call['response']['not_displayed_by_ui']['retained']=='all-returned-fields' for call in store.calls.values())
     assert any(name=='session.json' for rid,name in store.artifacts)
-    frames(post(client,'/api/feedback',{'trigger':'message','session_id':sid,'message':'Why is direction important?'}))
+    with caplog.at_level(logging.INFO, logger='uvicorn.error'):
+        frames(post(client,'/api/feedback',{'trigger':'message','session_id':sid,'message':'Why is direction important?'}))
+    chat_call = list(store.calls.values())[-1]
+    log_line, = (line for line in caplog.messages if line.startswith('Tutor chat timing:'))
+    measurements = dict(item.split('=', 1) for item in log_line.split(': ', 1)[1].split())
+    assert int(measurements['tutor_provider_ms']) == int(chat_call['elapsed_seconds'] * 1000)
+    assert int(measurements['tutor_provider_ms']) <= int(measurements['feedback_ms'])
+    assert measurements['tutor_model'] == chat_call['model']
+    assert measurements['tutor_effort'] == chat_call['input']['reasoning']['effort']
+    assert measurements['tutor_output_tokens'] == '8'
+    assert measurements['tutor_reasoning_tokens'] == '0'
+    assert 'Why is direction important?' not in log_line
     assert len(store.submissions)==1
     assert post(client,'/api/begin-revision',{'session_id':sid}).json()['edit_enabled']
     scene=deepcopy(data['scene']);scene['objects'][0]['bbox']['x']+=1

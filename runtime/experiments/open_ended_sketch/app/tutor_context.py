@@ -17,9 +17,13 @@ DRAWING_REFERENCE = re.compile(
     r'tick(?:\s+mark)?|shad(?:e|ed|ing)|highlight|wire|line segment|left|right|clockwise|'
     r'edit|resize|drag|click|connect by name|review changes)\b|'
     r'\b(?:my|your|this|that|these|those)\s+(?:line|part|point|shape|object|connection|work)\b|'
+    r'\b(?:top|bottom|upper|lower|middle|outer|inner)\s+(?:branch|path|line|column|row|part|point)\b|'
     r'画布|图上|这张图|我的图|你画|我画|箭头|射线|端点|刻度|阴影|高亮|往左|往右|拖动|点击|导线',
     re.IGNORECASE,
 )
+# Circuit and geometry labels can refer to a specific submitted part even when
+# the learner does not say "drawing" or "diagram".
+PART_LABEL_REFERENCE = re.compile(r'(?<!\w)[A-Za-z]{1,2}(?:[₀-₉]+|_?\d{1,2})(?!\w)')
 QUESTION = re.compile(r'[^.!?。！？]*[?？]')
 EDITOR_REFERENCE = re.compile(
     r'\b(?:button|menu|toolbar|click|drag|resize|undo|reset|tools?|connect by name|review changes|'
@@ -158,7 +162,7 @@ def project_tutor_input(context):
             or interaction.get('stage') in {'revision-planning', 'complete'}
             or any(interaction.get(flag) for flag in (
                 'edit_enabled', 'revision_requested', 'support_requested', 'help_requested',
-                'evaluation_updated', 'diagram_changed', 'applied_check_available',
+                'evaluation_updated', 'diagram_changed', 'applied_check_available', 'exit_requested',
             ))
             or (interaction.get('consecutive_difficulties') or 0) >= 2):
         return 'full'
@@ -171,13 +175,16 @@ def project_tutor_input(context):
     if EDITOR_REFERENCE.search(message) or EDITOR_REFERENCE.search(previous):
         return 'full'
     questions = QUESTION.findall(previous)
+    previous_question = questions[-1] if questions else previous
     # An opening acknowledgment may name a drawing feature while its question is general.
     conceptual = (interaction.get('process_phase') == 'core-learning'
                   and interaction.get('core_question_scope') == 'general_concept'
                   and interaction.get('stage') in {'recognition', 'core-learning'}
                   and interaction.get('current_core_concept') and not event.get('selected_id')
                   and not DRAWING_REFERENCE.search(message)
-                  and not DRAWING_REFERENCE.search(questions[-1] if questions else previous))
+                  and not DRAWING_REFERENCE.search(previous_question)
+                  and not PART_LABEL_REFERENCE.search(message)
+                  and not PART_LABEL_REFERENCE.search(previous_question))
     if not conceptual:
         editor = event.get('editor_context', {})
         if 'tools' in editor:

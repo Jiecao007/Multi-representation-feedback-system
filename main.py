@@ -34,6 +34,7 @@ from storage import Store, BusyError
 store = None
 slots = threading.BoundedSemaphore(4)
 feedback_log = logging.getLogger('uvicorn.error')
+TUTOR_CONCEPTUAL_EFFORT = os.getenv('TUTOR_CONCEPTUAL_EFFORT', 'none')
 STATIC = {'index.html','style.css','app.js','case_export.js','geometry.js','workflow.js','editor.js',
           'catalog.json','mechanism.js','feedback_stream.js','submission_image.js','avatars/tutor.svg','avatars/student.svg'}
 
@@ -336,6 +337,7 @@ def _process_feedback(pid, rid, data, emit, request_started):
                     question_image=question_image, student_image=student_image,
                     dialogue_model=core.DIALOGUE_MODEL, dialogue_effort=core.DIALOGUE_EFFORT,
                     fast_dialogue_model=core.FAST_DIALOGUE_MODEL, fast_dialogue_effort=core.FAST_DIALOGUE_EFFORT,
+                    tutor_conceptual_effort=TUTOR_CONCEPTUAL_EFFORT,
                     task_goal_model=core.TASK_GOAL_MODEL, engaging_voice=True,
                     on_tutor_text=lambda text: emit({'event':'preview','text':text}))
                 persistence_started = time.perf_counter()
@@ -349,10 +351,18 @@ def _process_feedback(pid, rid, data, emit, request_started):
                 (work / 'commit.synced').touch()
                 emit({'event':'complete','response':reply})
                 if data.get('trigger') == 'message':
-                    feedback_log.info('Tutor chat timing: prepare_ms=%d feedback_ms=%d persist_ms=%d',
-                                      (agents_started - request_started) * 1000,
-                                      (persistence_started - agents_started) * 1000,
-                                      (time.perf_counter() - persistence_started) * 1000)
+                    timing = ((agents_started - request_started) * 1000,
+                              (persistence_started - agents_started) * 1000,
+                              (time.perf_counter() - persistence_started) * 1000)
+                    metrics = client.tutor_metrics
+                    if metrics is None:
+                        feedback_log.info('Tutor chat timing: prepare_ms=%d feedback_ms=%d persist_ms=%d', *timing)
+                    else:
+                        feedback_log.info('Tutor chat timing: prepare_ms=%d feedback_ms=%d persist_ms=%d '
+                                          'tutor_model=%s tutor_effort=%s tutor_provider_ms=%d '
+                                          'tutor_output_tokens=%s tutor_reasoning_tokens=%s', *timing,
+                                          metrics['model'], metrics['effort'], metrics['provider_ms'],
+                                          metrics['output_tokens'], metrics['reasoning_tokens'])
             finally:
                 try:
                     if not archived:

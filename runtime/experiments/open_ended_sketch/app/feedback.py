@@ -343,7 +343,7 @@ def _public(turn,state,trigger,evaluated,reply_focus):
 
 def handle(data,client,artifact_root,model,question_image=None,dialogue_model='gpt-6-luna',dialogue_effort=None,
            fast_dialogue_model=None,fast_dialogue_effort=None,engaging_voice=False,student_image=None,task_goal_model=None,
-           on_tutor_text=None):
+           on_tutor_text=None, *, tutor_conceptual_effort=None):
     trigger=data.get('trigger')
     if trigger not in TRIGGERS:
         raise FeedbackError('Unknown feedback action.')
@@ -434,7 +434,8 @@ def handle(data,client,artifact_root,model,question_image=None,dialogue_model='g
             if trigger in {'revision','workspace-complete'} else None)
         if trigger=='submission' and context_for_tutor.get('opening_highlight'):
             calls.save('highlight_plan.json',context_for_tutor['opening_highlight'])
-        turn=TutorAgent(calls,tutor_model,effort).respond(context_for_tutor,question_image=state.get('question_image'))
+        turn=TutorAgent(calls,tutor_model,effort,conceptual_effort=tutor_conceptual_effort).respond(
+            context_for_tutor,question_image=state.get('question_image'))
         canonical=canonical_tutor(turn,state,initial=trigger=='submission',process=interaction_from_context(context_for_tutor),
             opening_highlight=context_for_tutor.get('opening_highlight'))
         canonical=canonical_core_coverage(canonical,state,initial=trigger=='submission')

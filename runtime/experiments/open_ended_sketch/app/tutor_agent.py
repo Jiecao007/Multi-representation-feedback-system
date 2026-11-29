@@ -19,8 +19,9 @@ def process_tutor_type(context):
 
 
 class TutorAgent:
-    def __init__(self, calls, model, effort=None):
+    def __init__(self, calls, model, effort=None, *, conceptual_effort=None):
         self.calls, self.model, self.effort = calls, model, effort or role_effort('tutor')
+        self.conceptual_effort = conceptual_effort
 
     def respond(self, context, question_image=None):
         context = input_context(context, ('learner_model', 'chat_history', 'task', 'student_response'))
@@ -32,6 +33,10 @@ class TutorAgent:
             # Task-image bytes occur only in the multimodal attachment.
             context['task']['question_image'] = {'attachment': 'TASK FIGURE'}
         instructions = compile_prompt(PROMPT.read_text(), context)
+        effort = self.effort
+        if (scope == 'conceptual' and self.model == 'gpt-6-luna' and effort == 'low'
+                and self.conceptual_effort == 'none'):
+            effort = 'none'
         result = self.calls.call('tutor', instructions, context, process_tutor_type(context),
-                                 self.model, self.effort, max_output_tokens=2200, images=images)
+                                 self.model, effort, max_output_tokens=2200, images=images)
         return result.to_tutor_turn()

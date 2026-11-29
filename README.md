@@ -29,5 +29,8 @@ when work has been saved. Refreshing an open session restores that session.
 ## Deployed model configuration
 
 The live workspace is for human participants. Tutor and the Task Goal helper use
-`gpt-6-luna` at low reasoning, and Evaluation uses `gpt-6.2-sol` at high reasoning.
+`gpt-6-luna`, and Evaluation uses `gpt-6.2-sol` at high reasoning. Tutor uses low
+reasoning by default and skips the reasoning pass for eligible conceptual
+dialogue. Set `TUTOR_CONCEPTUAL_EFFORT=low` to use the default effort in those
+turns. Tutor chat logs include model request duration and reasoning tokens.
 The Evaluation Agent's structured learner model is saved with the submission.

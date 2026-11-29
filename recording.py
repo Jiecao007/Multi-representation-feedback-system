@@ -40,6 +40,7 @@ class RecordingClient:
     def __init__(self, delegate, store, sid, rid):
         self.delegate, self.store, self.sid, self.rid = delegate, store, sid, rid
         self.responses = self
+        self.tutor_metrics = None
 
     def __getattr__(self, name):
         return getattr(self.delegate, name)
@@ -65,15 +66,23 @@ class RecordingClient:
             self.store.call(record)
             path.unlink(missing_ok=True)
             raise
+        elapsed_seconds = time.perf_counter() - started
         # Save before downstream validation/canonicalization and before UI delivery.
         raw = response.model_dump(mode='json', warnings=False)
         parsed = getattr(response, 'output_parsed', None)
         record.update(status='completed' if response.status == 'completed' else 'incomplete', response=raw,
                       parsed_output=parsed.model_dump(mode='json') if parsed is not None else None,
-                      usage=raw.get('usage'), elapsed_seconds=time.perf_counter()-started)
+                      usage=raw.get('usage'), elapsed_seconds=elapsed_seconds)
         journal(path, record)
         self.store.call(record)
         path.unlink(missing_ok=True)
+        if role == 'tutor':
+            usage = record['usage'] or {}
+            output_details = usage.get('output_tokens_details') or {}
+            self.tutor_metrics = dict(model=record['model'], effort=kwargs['reasoning'].get('effort'),
+                                      provider_ms=int(elapsed_seconds * 1000),
+                                      output_tokens=usage.get('output_tokens'),
+                                      reasoning_tokens=output_details.get('reasoning_tokens'))
         return response
 
 
