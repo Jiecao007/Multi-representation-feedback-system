@@ -24,7 +24,7 @@ when work has been saved. Refreshing an open session restores that session.
 ## Built-in examples
 
 - **Graph `x ≤ 5` on a number line** (DrawEduMath 1507569)
-- **Light paths in a dentist’s plane mirror** (PH_029)
+- **Light paths in a dentist’s plane mirror** (PH_029). Uses the starting drawing and editable scene shared by the five simulated learners in the 2026-11-28 run.
 
 ## Deployed model configuration
 

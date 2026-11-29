@@ -1,4 +1,5 @@
 """Offline behavior checks. No Supabase project or model credentials required."""
+import base64
 from contextlib import nullcontext
 from contextvars import ContextVar
 from copy import deepcopy
@@ -582,8 +583,8 @@ def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):
     cached.mkdir()
     (cached / 'payload.json').write_text(json.dumps({'scene': {'title': 'An earlier upload'}}))
     entries=main.built_in_examples()
-    expected={'drawedumath-1507569':'1507569','sketchjudge-ph029-ans-02':'PH_029'}
-    for retired in ('drawedumath-1228910', 'sketchjudge-ph007'):
+    expected={'drawedumath-1507569':'1507569','sketchjudge-ph029-ans-02-reconstructed':'PH_029'}
+    for retired in ('drawedumath-1228910', 'sketchjudge-ph007', 'sketchjudge-ph029-ans-02'):
         assert client.get('/api/examples/'+retired).status_code==404
         assert not (main.RUNTIME/'examples'/retired).exists()
     assert [e['id'] for e in entries]==list(expected)
@@ -600,21 +601,13 @@ def test_portable_examples_and_unmodified_teaching_prompts(setup, monkeypatch):
         assert payload['question']['id']==expected[entry['id']] and payload['sub_kcs']
         assert not Path(payload['record']['original_path']).is_absolute()
         if payload['question']['id'] == 'PH_029':
-            scene = payload['scene']
-            incoming, outgoing = scene['relations']
-            assert incoming['target'] == outgoing['source'] == 'mirror'
-            assert incoming['direction'] == outgoing['direction'] == 'forward'
-            junction = incoming['points'][-1]
-            assert junction == outgoing['points'][0]
-            mirror = next(obj for obj in scene['objects'] if obj['id'] == 'mirror')
-            box = mirror['bbox']
-            (ax, ay), (bx, by) = [
-                (box['x'] + box['width'] * p['x'] / 1000, box['y'] + box['height'] * p['y'] / 1000)
-                for p in mirror['glyph'][0]['points']
-            ]
-            t = (junction['x'] - ax) / (bx - ax)
-            assert 0 < t < 1
-            assert junction['y'] == pytest.approx(ay + t * (by - ay), abs=0.001)
+            # Pin the exact starting scene and original images shared by the five archived profiles.
+            scene = json.dumps(payload['scene'], sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+            assert hashlib.sha256(scene.encode()).hexdigest() == '30216918d92d65e2be5be6cb44f3a3ffb83b1ea9fc3fd86fb1496f7b83f0d84e'
+            student_image = base64.b64decode(payload['original'].split(',', 1)[1])
+            question_image = base64.b64decode(payload['question']['image'].split(',', 1)[1])
+            assert hashlib.sha256(student_image).hexdigest() == 'c6cc21a95bfcaec91b642b3de4fb8e8b453d9c17038fee340ff1024d47f5bb62'
+            assert hashlib.sha256(question_image).hexdigest() == '71f501c361069bc13636006511492bb2a2deab91c46311cc1d0b748b9eafbd2e'
     assert not (main.RUNTIME/'simulated_students').exists()
     for name,digest in manifest['source_sha256'].items():
         if name.startswith('prompts/'):

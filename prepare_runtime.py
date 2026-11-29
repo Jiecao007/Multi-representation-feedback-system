@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / 'experiments/open_ended_sketch'
 TARGET = HERE / 'runtime/experiments/open_ended_sketch'
-EXAMPLES = ('drawedumath-1507569', 'sketchjudge-ph029-ans-02')
+EXAMPLES = ('drawedumath-1507569', 'sketchjudge-ph029-ans-02-reconstructed')
 
 
 def build():

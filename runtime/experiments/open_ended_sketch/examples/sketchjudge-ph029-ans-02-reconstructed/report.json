@@ -1,0 +1,9 @@
+[
+  {
+    "id": "drawing",
+    "method": "Archived model reconstruction",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "source": "SketchJudge PH_029_ans_02, shared starting canvas for the 2026-11-28 P1–P5 simulation"
+  }
+]

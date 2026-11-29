@@ -65,7 +65,7 @@
     "app/catalog.json": "07b2d7f7dcfb3cac7e97f1342296a3f439f6651306ab76a2d74419625a169836",
     "app/editor.js": "b87dc3d03ee4aba774d5992f3916e293cc85335b0be78c195981fbec6f088225",
     "app/evaluation_agent.py": "ff70a164b499ae8bdde5497e027d6e94e5b87205e1a076e4cb70afa840157fe1",
-    "app/examples.json": "a1dc69bddcfce396fb411ebaf6c32f12683d30443271fe0ecb0793c0ceae0238",
+    "app/examples.json": "cf512a33f808a9a7703da5dc6abc6641590b85eb29c74f199e1f6de69dd9b413",
     "app/feedback.py": "9b04f2dada0bc8cf2a59adef0b01d73be6f2bbc4ec57ebbe8ac766649aabb8bd",
     "app/feedback_process.py": "fcb1b7509705ab0f935cacf5217093043923b35e5459d914bd05eb33fb24fadb",
     "app/feedback_stream.js": "fd505e020aa0ac91f0875aacfeeb9c540de0c736bce724745558185ea46dd896",
@@ -95,11 +95,11 @@
     "examples/drawedumath-1507569/question.jpg": "4d8f0337a860eb2540c580aff4591dedf50dbd3caedc003a7d01f2d67ec5d487",
     "examples/drawedumath-1507569/report.json": "1ca35c4548168e57e0ebea7d325fbc2253848eff3c6369669ef306052f16dfbf",
     "examples/drawedumath-1507569/student.png": "f617dcbd1537d9c6052a10723730a3fe094f41662f9c03db123562b5412912fa",
-    "examples/sketchjudge-ph029-ans-02/drawing.input_manifest.json": "2d96f88f3b3736806bc436f312933b6fe0bc91d60401fa1f85373808b626acf5",
-    "examples/sketchjudge-ph029-ans-02/drawing.scene.json": "41d6378758cc3bf1705bc0f6332c04c14a6bf4c9c9597873a748a50efc2c8d4a",
-    "examples/sketchjudge-ph029-ans-02/question.png": "71f501c361069bc13636006511492bb2a2deab91c46311cc1d0b748b9eafbd2e",
-    "examples/sketchjudge-ph029-ans-02/report.json": "2157037618724a67ff851aba64773a52c0db461d1440b22bcb95b97b319b8d0b",
-    "examples/sketchjudge-ph029-ans-02/student.png": "c6cc21a95bfcaec91b642b3de4fb8e8b453d9c17038fee340ff1024d47f5bb62",
+    "examples/sketchjudge-ph029-ans-02-reconstructed/drawing.input_manifest.json": "4bc5c2d388d10131d75bf2044ef81d596a831ac5584a4ca1e3010d724c5eaca6",
+    "examples/sketchjudge-ph029-ans-02-reconstructed/drawing.scene.json": "a617bcea3f4d6b32e1c07c7ecbc73ad9bbc17b1689dccede1cb4ee62c6fcc990",
+    "examples/sketchjudge-ph029-ans-02-reconstructed/question.png": "71f501c361069bc13636006511492bb2a2deab91c46311cc1d0b748b9eafbd2e",
+    "examples/sketchjudge-ph029-ans-02-reconstructed/report.json": "22bb277d40bd58105156bce65622c0df3a69f532208b577efd61d6e75dc7acfe",
+    "examples/sketchjudge-ph029-ans-02-reconstructed/student.png": "c6cc21a95bfcaec91b642b3de4fb8e8b453d9c17038fee340ff1024d47f5bb62",
     "model_api.py": "9d4b2aad062ccc83d64c717506003f6f9b4edca34803580961c9fd580c775185",
     "model_config.py": "d1f9b12e2959728df7c04ea74756c7ced7f8cfd06a6936d16d3adb22f682d001",
     "preview.py": "4ec388b3b398265aa6b449754fab414a66b58ee16d96ef8e0666d4f204b8e4e3",
@@ -119,7 +119,7 @@
   },
   "examples": [
     "drawedumath-1507569",
-    "sketchjudge-ph029-ans-02"
+    "sketchjudge-ph029-ans-02-reconstructed"
   ],
   "patches": [
     "server-owned session id",

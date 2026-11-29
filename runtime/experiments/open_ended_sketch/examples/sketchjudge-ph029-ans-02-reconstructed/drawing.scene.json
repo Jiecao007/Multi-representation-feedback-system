@@ -1,0 +1,1614 @@
+{
+  "title": "Dentist mirror light-path sketch",
+  "summary": "Two arrowed solid paths meet on a diagonal hatched mirror, with broken construction lines extending toward a lower point.",
+  "representation": "Visible student marks reconstructed as editable 2D objects.",
+  "objects": [
+    {
+      "id": "o1",
+      "label": "Eye symbol",
+      "verbatim_text": "",
+      "kind": "eye_symbol",
+      "bbox": {
+        "x": 82,
+        "y": 205,
+        "width": 71,
+        "height": 72
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 40,
+              "y": 865
+            },
+            {
+              "x": 270,
+              "y": 470
+            },
+            {
+              "x": 520,
+              "y": 180
+            },
+            {
+              "x": 820,
+              "y": 55
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 75,
+              "y": 865
+            },
+            {
+              "x": 430,
+              "y": 840
+            },
+            {
+              "x": 920,
+              "y": 890
+            },
+            {
+              "x": 760,
+              "y": 620
+            },
+            {
+              "x": 670,
+              "y": 310
+            },
+            {
+              "x": 530,
+              "y": 175
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polygon",
+          "points": [
+            {
+              "x": 490,
+              "y": 240
+            },
+            {
+              "x": 660,
+              "y": 310
+            },
+            {
+              "x": 780,
+              "y": 720
+            },
+            {
+              "x": 740,
+              "y": 880
+            },
+            {
+              "x": 540,
+              "y": 810
+            },
+            {
+              "x": 420,
+              "y": 580
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "template",
+      "confidence": 0.96,
+      "evidence": "Printed eye shape beside the observation point.",
+      "ambiguity": ""
+    },
+    {
+      "id": "o2",
+      "label": "Observation point",
+      "verbatim_text": "",
+      "kind": "point",
+      "bbox": {
+        "x": 151,
+        "y": 219,
+        "width": 24,
+        "height": 29
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "template",
+      "confidence": 0.99,
+      "evidence": "Dark circular point immediately right of the eye.",
+      "ambiguity": ""
+    },
+    {
+      "id": "o3",
+      "label": "Teeth point",
+      "verbatim_text": "",
+      "kind": "point",
+      "bbox": {
+        "x": 610,
+        "y": 80,
+        "width": 24,
+        "height": 29
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 1000,
+              "y": 1000
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "template",
+      "confidence": 0.99,
+      "evidence": "Dark point above the mirror beside Teeth.",
+      "ambiguity": ""
+    },
+    {
+      "id": "o4",
+      "label": "Teeth label",
+      "verbatim_text": "Teeth",
+      "kind": "text",
+      "bbox": {
+        "x": 697,
+        "y": 117,
+        "width": 141,
+        "height": 63
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0,
+              "y": 850
+            }
+          ],
+          "text": "Teeth",
+          "filled": false,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "template",
+      "confidence": 1,
+      "evidence": "Printed Teeth label at upper right.",
+      "ambiguity": ""
+    },
+    {
+      "id": "o5",
+      "label": "Diagonal hatched mirror",
+      "verbatim_text": "",
+      "kind": "plane_mirror",
+      "bbox": {
+        "x": 184,
+        "y": 243,
+        "width": 768,
+        "height": 500
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0,
+              "y": 944
+            },
+            {
+              "x": 513,
+              "y": 452
+            },
+            {
+              "x": 1000,
+              "y": 0
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 36,
+              "y": 909
+            },
+            {
+              "x": 18,
+              "y": 990
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 60,
+              "y": 886
+            },
+            {
+              "x": 42,
+              "y": 966
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 84,
+              "y": 863
+            },
+            {
+              "x": 66,
+              "y": 943
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 108,
+              "y": 840
+            },
+            {
+              "x": 90,
+              "y": 923
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 132,
+              "y": 817
+            },
+            {
+              "x": 114,
+              "y": 900
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 156,
+              "y": 794
+            },
+            {
+              "x": 138,
+              "y": 872
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 180,
+              "y": 771
+            },
+            {
+              "x": 162,
+              "y": 852
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 204,
+              "y": 748
+            },
+            {
+              "x": 186,
+              "y": 826
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 228,
+              "y": 725
+            },
+            {
+              "x": 210,
+              "y": 801
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 252,
+              "y": 702
+            },
+            {
+              "x": 234,
+              "y": 783
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 276,
+              "y": 679
+            },
+            {
+              "x": 261,
+              "y": 759
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 300,
+              "y": 656
+            },
+            {
+              "x": 285,
+              "y": 739
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 324,
+              "y": 633
+            },
+            {
+              "x": 309,
+              "y": 713
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 348,
+              "y": 610
+            },
+            {
+              "x": 333,
+              "y": 693
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 372,
+              "y": 587
+            },
+            {
+              "x": 357,
+              "y": 667
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 396,
+              "y": 564
+            },
+            {
+              "x": 381,
+              "y": 644
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 420,
+              "y": 541
+            },
+            {
+              "x": 405,
+              "y": 624
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 444,
+              "y": 518
+            },
+            {
+              "x": 429,
+              "y": 598
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 468,
+              "y": 495
+            },
+            {
+              "x": 453,
+              "y": 576
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 492,
+              "y": 472
+            },
+            {
+              "x": 477,
+              "y": 555
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 516,
+              "y": 449
+            },
+            {
+              "x": 501,
+              "y": 532
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 540,
+              "y": 427
+            },
+            {
+              "x": 525,
+              "y": 507
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 564,
+              "y": 405
+            },
+            {
+              "x": 549,
+              "y": 485
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 588,
+              "y": 382
+            },
+            {
+              "x": 573,
+              "y": 462
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 612,
+              "y": 360
+            },
+            {
+              "x": 597,
+              "y": 440
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 636,
+              "y": 338
+            },
+            {
+              "x": 621,
+              "y": 418
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 660,
+              "y": 316
+            },
+            {
+              "x": 645,
+              "y": 399
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 684,
+              "y": 293
+            },
+            {
+              "x": 669,
+              "y": 373
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 708,
+              "y": 271
+            },
+            {
+              "x": 693,
+              "y": 351
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 732,
+              "y": 249
+            },
+            {
+              "x": 717,
+              "y": 329
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 756,
+              "y": 226
+            },
+            {
+              "x": 741,
+              "y": 306
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 780,
+              "y": 204
+            },
+            {
+              "x": 765,
+              "y": 284
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 804,
+              "y": 182
+            },
+            {
+              "x": 789,
+              "y": 265
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 828,
+              "y": 160
+            },
+            {
+              "x": 813,
+              "y": 240
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 852,
+              "y": 137
+            },
+            {
+              "x": 837,
+              "y": 217
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 876,
+              "y": 115
+            },
+            {
+              "x": 861,
+              "y": 195
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 900,
+              "y": 93
+            },
+            {
+              "x": 885,
+              "y": 173
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 924,
+              "y": 71
+            },
+            {
+              "x": 909,
+              "y": 151
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 948,
+              "y": 48
+            },
+            {
+              "x": 933,
+              "y": 128
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 972,
+              "y": 26
+            },
+            {
+              "x": 957,
+              "y": 109
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        },
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 998,
+              "y": 2
+            },
+            {
+              "x": 983,
+              "y": 83
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "template",
+      "confidence": 0.98,
+      "evidence": "Long diagonal boundary with short hatching below its right side.",
+      "ambiguity": ""
+    },
+    {
+      "id": "o6",
+      "label": "Figure label",
+      "verbatim_text": "B",
+      "kind": "text",
+      "bbox": {
+        "x": 498,
+        "y": 688,
+        "width": 37,
+        "height": 64
+      },
+      "glyph": [
+        {
+          "kind": "text",
+          "points": [
+            {
+              "x": 0,
+              "y": 875
+            }
+          ],
+          "text": "B",
+          "filled": false,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "template",
+      "confidence": 1,
+      "evidence": "Printed B below the mirror.",
+      "ambiguity": ""
+    },
+    {
+      "id": "o7",
+      "label": "Small angle mark",
+      "verbatim_text": "",
+      "kind": "angle_mark",
+      "bbox": {
+        "x": 303,
+        "y": 574,
+        "width": 45,
+        "height": 66
+      },
+      "glyph": [
+        {
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 260,
+              "y": 880
+            },
+            {
+              "x": 45,
+              "y": 350
+            },
+            {
+              "x": 510,
+              "y": 150
+            },
+            {
+              "x": 905,
+              "y": 644
+            }
+          ],
+          "text": "",
+          "filled": false,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.81,
+      "evidence": "Small angular outline immediately above the left construction-line crossing.",
+      "ambiguity": "Its short edges overlap the broken line and mirror."
+    },
+    {
+      "id": "o8",
+      "label": "Lower point",
+      "verbatim_text": "",
+      "kind": "point",
+      "bbox": {
+        "x": 517,
+        "y": 976,
+        "width": 20,
+        "height": 21
+      },
+      "glyph": [
+        {
+          "kind": "ellipse",
+          "points": [
+            {
+              "x": 80,
+              "y": 190
+            },
+            {
+              "x": 950,
+              "y": 900
+            }
+          ],
+          "text": "",
+          "filled": true,
+          "color": "#111111"
+        }
+      ],
+      "members": [],
+      "origin": "student",
+      "confidence": 0.93,
+      "evidence": "Small dark point near the bottom image edge.",
+      "ambiguity": ""
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "source": "o2",
+      "target": null,
+      "direction": "forward",
+      "points": [
+        {
+          "x": 163,
+          "y": 232
+        },
+        {
+          "x": 380,
+          "y": 357
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.98,
+      "evidence": "Sloping ray has a down-right arrowhead midway.",
+      "ambiguity": "Ends at the internal arrowhead; the shaft continues in r2.",
+      "color": "#111111"
+    },
+    {
+      "id": "r2",
+      "source": null,
+      "target": "o5",
+      "direction": "none",
+      "points": [
+        {
+          "x": 380,
+          "y": 357
+        },
+        {
+          "x": 478,
+          "y": 414
+        },
+        {
+          "x": 578,
+          "y": 469
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.98,
+      "evidence": "Solid sloping shaft continues from the arrowhead to the mirror.",
+      "ambiguity": "Starts at the internal arrowhead shared with r1.",
+      "color": "#111111"
+    },
+    {
+      "id": "r3",
+      "source": "o5",
+      "target": null,
+      "direction": "forward",
+      "points": [
+        {
+          "x": 578,
+          "y": 469
+        },
+        {
+          "x": 590,
+          "y": 368
+        },
+        {
+          "x": 602,
+          "y": 272
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.98,
+      "evidence": "Near-vertical ray points upward from the shared mirror contact.",
+      "ambiguity": "Ends at the internal arrowhead; the shaft continues in r4.",
+      "color": "#111111"
+    },
+    {
+      "id": "r4",
+      "source": null,
+      "target": "o3",
+      "direction": "none",
+      "points": [
+        {
+          "x": 602,
+          "y": 272
+        },
+        {
+          "x": 613,
+          "y": 173
+        },
+        {
+          "x": 622,
+          "y": 93
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.98,
+      "evidence": "Shaft continues above the upward arrowhead to the Teeth point.",
+      "ambiguity": "Starts at the internal arrowhead shared with r3.",
+      "color": "#111111"
+    },
+    {
+      "id": "r5",
+      "source": "o5",
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 578,
+          "y": 469
+        },
+        {
+          "x": 573,
+          "y": 515
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Short downward continuation immediately below the mirror contact.",
+      "ambiguity": "First portion of the broken construction line; overlaps mirror hatching.",
+      "color": "#111111"
+    },
+    {
+      "id": "r6",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 571,
+          "y": 551
+        },
+        {
+          "x": 564,
+          "y": 617
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.96,
+      "evidence": "Long dash below the near-vertical mirror contact.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r7",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 559,
+          "y": 667
+        },
+        {
+          "x": 551,
+          "y": 720
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.96,
+      "evidence": "Near-vertical dash to the right of B.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r8",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 546,
+          "y": 785
+        },
+        {
+          "x": 538,
+          "y": 849
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.96,
+      "evidence": "Near-vertical dash below B.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r9",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 533,
+          "y": 905
+        },
+        {
+          "x": 527,
+          "y": 962
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.93,
+      "evidence": "Lowest near-vertical dash stops above the lower point.",
+      "ambiguity": "A small visible gap remains before the lower point.",
+      "color": "#111111"
+    },
+    {
+      "id": "r10",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 173,
+          "y": 253
+        },
+        {
+          "x": 183,
+          "y": 269
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.87,
+      "evidence": "Short dash just below and right of the observation point.",
+      "ambiguity": "First detached dash of the diagonal construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r11",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 192,
+          "y": 297
+        },
+        {
+          "x": 210,
+          "y": 335
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.96,
+      "evidence": "Diagonal dash below the eye.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r12",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 226,
+          "y": 360
+        },
+        {
+          "x": 239,
+          "y": 396
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.96,
+      "evidence": "Next down-right construction dash.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r13",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 257,
+          "y": 425
+        },
+        {
+          "x": 271,
+          "y": 455
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.95,
+      "evidence": "Down-right dash above the mirror.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r14",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 288,
+          "y": 481
+        },
+        {
+          "x": 299,
+          "y": 505
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.94,
+      "evidence": "Short diagonal dash approaching the angle mark.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r15",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 309,
+          "y": 530
+        },
+        {
+          "x": 320,
+          "y": 548
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.91,
+      "evidence": "Small dash above the angular outline.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r16",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 327,
+          "y": 572
+        },
+        {
+          "x": 345,
+          "y": 620
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.8,
+      "evidence": "Diagonal segment runs through the angle-mark area toward the mirror.",
+      "ambiguity": "Short strokes overlap here, making their individual limits uncertain.",
+      "color": "#111111"
+    },
+    {
+      "id": "r17",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 353,
+          "y": 645
+        },
+        {
+          "x": 371,
+          "y": 683
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.9,
+      "evidence": "First diagonal dash clearly below the mirror.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r18",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 385,
+          "y": 712
+        },
+        {
+          "x": 403,
+          "y": 749
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.9,
+      "evidence": "Down-right dash left of B.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r19",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 417,
+          "y": 779
+        },
+        {
+          "x": 438,
+          "y": 824
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.88,
+      "evidence": "Long diagonal dash below the figure label.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r20",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 452,
+          "y": 856
+        },
+        {
+          "x": 472,
+          "y": 901
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.88,
+      "evidence": "Diagonal dash approaching the lower convergence.",
+      "ambiguity": "Separate dash of the broken construction line.",
+      "color": "#111111"
+    },
+    {
+      "id": "r21",
+      "source": null,
+      "target": null,
+      "direction": "none",
+      "points": [
+        {
+          "x": 488,
+          "y": 933
+        },
+        {
+          "x": 519,
+          "y": 976
+        }
+      ],
+      "verbatim_text": "",
+      "label_position": {
+        "x": 0,
+        "y": 0
+      },
+      "interpretation": "Visible connector; causal or physical meaning is not independently established.",
+      "origin": "student",
+      "confidence": 0.86,
+      "evidence": "Lowest diagonal stroke ends close to the lower point.",
+      "ambiguity": "The small separation from the lower point is retained.",
+      "color": "#111111"
+    }
+  ],
+  "uncertainties": [
+    "Overlapping strokes obscure the exact limits of the small angle mark.",
+    "The broken extensions approach the lower point with small, indistinct gaps."
+  ],
+  "omitted_details": [],
+  "simulation_readiness": "qualitative_only",
+  "simulation_requirements": [
+    "Quantitative simulation readiness was not assessed in the compact reconstruction."
+  ],
+  "suggested_interactions": [
+    "Move or resize a part",
+    "Edit text",
+    "Add or revise a connection"
+  ]
+}

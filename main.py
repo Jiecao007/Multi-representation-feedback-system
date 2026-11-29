@@ -226,7 +226,7 @@ def built_in_examples():
 
 
 def example_payload(entry):
-    payload = core.read_payload(entry)
+    payload = core.read_payload({**entry, 'title': entry.get('scene_title', entry['title'])})
     if 'sub_kcs' in entry:
         payload['sub_kcs'] = entry['sub_kcs']
     return payload

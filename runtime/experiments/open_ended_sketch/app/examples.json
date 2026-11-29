@@ -22,9 +22,10 @@
     ]
   },
   {
-    "id": "sketchjudge-ph029-ans-02",
+    "id": "sketchjudge-ph029-ans-02-reconstructed",
     "title": "Physics · Light paths in a dentist’s mirror (PH_029)",
-    "run": "examples/sketchjudge-ph029-ans-02",
+    "scene_title": "Dentist mirror light-path sketch",
+    "run": "examples/sketchjudge-ph029-ans-02-reconstructed",
     "sample": "drawing",
     "sub_kcs": [
       {
