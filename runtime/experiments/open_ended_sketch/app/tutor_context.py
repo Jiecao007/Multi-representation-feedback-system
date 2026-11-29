@@ -1,13 +1,31 @@
 """Compact Tutor input: current evidence, sparse memory, and recent dialogue."""
 from copy import deepcopy
+import re
 
 from learner_model import EVALUATION_FIELDS, project_learner_model
 from feedback_process import process_contract, active_issue
 from move_selection import REVISION_REQUEST
+from runtime_context import program_event
 
 
 OBJECT_FIELDS = ('id', 'label', 'verbatim_text', 'kind', 'bbox', 'members', 'origin', 'evidence', 'ambiguity')
 RELATION_FIELDS = ('id', 'source', 'target', 'direction', 'points', 'verbatim_text', 'origin', 'evidence', 'ambiguity')
+CONCEPT_OBJECT_FIELDS = ('id', 'label', 'verbatim_text', 'kind', 'members', 'origin', 'rendered_text', 'fill_colors', 'ambiguity')
+CONCEPT_RELATION_FIELDS = ('id', 'source', 'target', 'direction', 'verbatim_text', 'origin', 'ambiguity')
+DRAWING_REFERENCE = re.compile(
+    r'\b(?:draw(?:s|n|ing)?|drew|diagram|figure|picture|sketch|canvas|arrow(?:head)?|ray|dot|endpoint|'
+    r'tick(?:\s+mark)?|shad(?:e|ed|ing)|highlight|wire|line segment|left|right|clockwise|'
+    r'edit|resize|drag|click|connect by name|review changes)\b|'
+    r'\b(?:my|your|this|that|these|those)\s+(?:line|part|point|shape|object|connection|work)\b|'
+    r'画布|图上|这张图|我的图|你画|我画|箭头|射线|端点|刻度|阴影|高亮|往左|往右|拖动|点击|导线',
+    re.IGNORECASE,
+)
+QUESTION = re.compile(r'[^.!?。！？]*[?？]')
+EDITOR_REFERENCE = re.compile(
+    r'\b(?:button|menu|toolbar|click|drag|resize|undo|reset|tools?|connect by name|review changes|'
+    r'begin a revision|exit revision|save connection)\b|按钮|工具栏|点击|拖动|撤销|提交修改',
+    re.IGNORECASE,
+)
 
 
 def _text(value):
@@ -129,6 +147,53 @@ def _evaluation_snapshot(value):
     if not isinstance(value, dict) or not ('sub_kcs' in value or all(key in value for key in EVALUATION_FIELDS)):
         return None
     return project_learner_model(value)
+
+
+def project_tutor_input(context):
+    """Trim the model's private input copy according to the current dialogue evidence."""
+    event = program_event(context)
+    interaction = event.get('interaction', {})
+    if (interaction.get('trigger') != 'message' or interaction.get('intent') != 'dialogue'
+            or interaction.get('process_phase') not in {'core-learning', 'check', 'support', 'dialogue'}
+            or interaction.get('stage') in {'revision-planning', 'complete'}
+            or any(interaction.get(flag) for flag in (
+                'edit_enabled', 'revision_requested', 'support_requested', 'help_requested',
+                'evaluation_updated', 'diagram_changed', 'applied_check_available',
+            ))
+            or (interaction.get('consecutive_difficulties') or 0) >= 2):
+        return 'full'
+    history = context['chat_history']
+    index = event.get('current_message_index')
+    if not isinstance(index, int) or not 0 <= index < len(history) or history[index].get('role') != 'student':
+        return 'full'
+    message = history[index]['content']
+    previous = next((row['content'] for row in reversed(history[:index]) if row.get('role') == 'tutor'), '')
+    if EDITOR_REFERENCE.search(message) or EDITOR_REFERENCE.search(previous):
+        return 'full'
+    questions = QUESTION.findall(previous)
+    # An opening acknowledgment may name a drawing feature while its question is general.
+    conceptual = (interaction.get('process_phase') == 'core-learning'
+                  and interaction.get('core_question_scope') == 'general_concept'
+                  and interaction.get('stage') in {'recognition', 'core-learning'}
+                  and interaction.get('current_core_concept') and not event.get('selected_id')
+                  and not DRAWING_REFERENCE.search(message)
+                  and not DRAWING_REFERENCE.search(questions[-1] if questions else previous))
+    if not conceptual:
+        editor = event.get('editor_context', {})
+        if 'tools' in editor:
+            editor['tools'] = [{key: tool[key] for key in ('action', 'label', 'available', 'requires_edit_permission')
+                                if key in tool} for tool in editor['tools']]
+            editor.pop('endpoint_behavior', None)
+        return 'drawing'
+
+    diagram = context['student_response']['diagram']
+    for group, fields in (('objects', CONCEPT_OBJECT_FIELDS), ('relations', CONCEPT_RELATION_FIELDS)):
+        diagram[group] = [{key: item[key] for key in fields if key in item and item[key]}
+                          for item in diagram[group]]
+    event['editor_context'] = {'current_edit_enabled': False}
+    event['evidence_scope'] = 'conceptual'
+    context['task']['question_image'] = None
+    return 'conceptual'
 
 
 def build_tutor_context(state, message, trigger, intent, evaluation_updated=False, diagram_changed=False, selected_id='', submission_review=None):

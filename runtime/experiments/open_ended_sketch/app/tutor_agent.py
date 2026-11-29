@@ -4,6 +4,7 @@ from pathlib import Path
 from agent_types import TutorRuntimeTurn
 from model_config import role_effort
 from prompt_templates import compile_prompt, input_context
+from tutor_context import project_tutor_input
 
 PROMPT = Path(__file__).resolve().parents[1] / 'prompts/feedback_tutor.md'
 
@@ -23,8 +24,9 @@ class TutorAgent:
 
     def respond(self, context, question_image=None):
         context = input_context(context, ('learner_model', 'chat_history', 'task', 'student_response'))
+        scope = project_tutor_input(context)
         images = []
-        if question_image:
+        if question_image and scope != 'conceptual':
             images.append(('TASK FIGURE: task.question_image; task givens and scaffold, '
                            'not evidence of student understanding.', question_image))
             # Task-image bytes occur only in the multimodal attachment.
