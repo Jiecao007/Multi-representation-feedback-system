@@ -186,17 +186,18 @@ def frames(response):
     return result[-1]['response']
 
 
-def initial(client):
-    payload=client.get('/api/examples/drawedumath-1507569').json()
-    return {'trigger':'submission','source_id':'drawedumath-1507569','scene':payload['scene'],'original_scene':payload['scene'],
+def initial(client, source='drawedumath-1507569'):
+    payload=client.get('/api/examples/'+source).json()
+    return {'trigger':'submission','source_id':source,'scene':payload['scene'],'original_scene':payload['scene'],
             'task':payload['question']['text'],'question_image':payload['question']['image'],
             'explanation':'My first explanation.','message':'','goals':[],'edits':[],'_request_id':str(uuid.uuid4())}
 
 
 def test_task_goal_is_reused_across_independent_submissions(setup):
     client, store, _ = setup
-    first = frames(post(client, '/api/feedback', initial(client)))
-    second = frames(post(client, '/api/feedback', initial(client)))
+    custom = {'goals': ['Explain why 5 belongs to the solution.']}
+    first = frames(post(client, '/api/feedback', {**initial(client), **custom}))
+    second = frames(post(client, '/api/feedback', {**initial(client), **custom}))
     assert first['session_id'] != second['session_id']
     assert second['learning_goal'] == first['learning_goal']
     assert first['agents_called'] == ['task_goal', 'evaluation', 'tutor']
@@ -205,12 +206,56 @@ def test_task_goal_is_reused_across_independent_submissions(setup):
     assert len(goal_calls) == 1
 
 
+@pytest.mark.parametrize('source', ['drawedumath-1507569', 'sketchjudge-ph029-ans-02-reconstructed'])
+def test_built_in_task_goal_is_configured(setup, source):
+    client, store, _ = setup
+    reply = frames(post(client, '/api/feedback', initial(client, source)))
+    assert reply['learning_goal'] == main.built_in_example(source)['learning_goal']
+    assert reply['agents_called'] == ['evaluation', 'tutor']
+    assert any(value.get('status') == 'configured' for (_, name), value in store.artifacts.items()
+               if name == 'task_goal_cache.json')
+
+
+@pytest.mark.parametrize('source', ['drawedumath-1507569', 'sketchjudge-ph029-ans-02-reconstructed'])
+def test_default_response_reuses_tutor_opening(setup, source):
+    client, store, _ = setup
+    opening = main.built_in_example(source)['tutor_opening']['feedback']
+    replies = [frames(post(client, '/api/feedback', {**initial(client, source), 'explanation': ''})) for _ in range(2)]
+    assert replies[0]['session_id'] != replies[1]['session_id']
+    for reply in replies:
+        assert reply['agents_called'] == ['evaluation']
+        assert reply['content'] == opening['text_feedback']
+        assert reply['acknowledgment_ids'] == opening['visual_feedback']['acknowledgment_ids']
+        assert reply['visual_delivery'] == 'automatic'
+    assert sum(name == 'tutor_opening.json' for _, name in store.artifacts) == 2
+
+
+def test_changed_drawing_generates_a_new_tutor_opening(setup):
+    client, _, _ = setup
+    data = initial(client)
+    data['explanation'] = ''
+    data['scene'] = deepcopy(data['scene'])
+    data['scene']['objects'][0]['bbox']['x'] += 1
+    reply = frames(post(client, '/api/feedback', data))
+    assert reply['agents_called'] == ['evaluation', 'tutor']
+
+
+@pytest.mark.parametrize('changes', [{'question_image': None}, {'task': 'Explain how the mirror reflects light.'}])
+def test_edited_example_regenerates_task_goal(setup, changes):
+    client, _, _ = setup
+    data = initial(client, 'sketchjudge-ph029-ans-02-reconstructed')
+    reply = frames(post(client, '/api/feedback', {**data, 'explanation': '', **changes,
+                                                   'learning_goal': 'An untrusted override'}))
+    assert reply['agents_called'] == ['task_goal', 'evaluation', 'tutor']
+    assert reply['learning_goal'] != 'An untrusted override'
+
+
 def test_initial_chat_revision_and_server_recovery(setup, caplog):
     client,store,delegate=setup
     data=initial(client)
     first=frames(post(client,'/api/feedback',data))
     sid=first['session_id']
-    assert [call['role'] for call in store.calls.values()]==['task_goal','evaluation','tutor']
+    assert [call['role'] for call in store.calls.values()]==['evaluation','tutor']
     assert all(call['response']['not_displayed_by_ui']['retained']=='all-returned-fields' for call in store.calls.values())
     assert any(name=='session.json' for rid,name in store.artifacts)
     with caplog.at_level(logging.INFO, logger='uvicorn.error'):

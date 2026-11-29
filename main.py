@@ -225,6 +225,10 @@ def built_in_examples():
     return json.loads((RUNTIME / 'app/examples.json').read_text(encoding='utf-8'))
 
 
+def built_in_example(source):
+    return next((entry for entry in built_in_examples() if entry['id'] == source), None)
+
+
 def example_payload(entry):
     payload = core.read_payload({**entry, 'title': entry.get('scene_title', entry['title'])})
     if 'sub_kcs' in entry:
@@ -233,7 +237,7 @@ def example_payload(entry):
 
 
 def source_payload(source, pid):
-    entry = next((e for e in built_in_examples() if e['id'] == source), None)
+    entry = built_in_example(source)
     if entry:
         return example_payload(entry)
     owned(source, pid)
@@ -289,19 +293,31 @@ def run_feedback(pid, rid, data, emit):
 def _process_feedback(pid, rid, data, emit, request_started):
     sid = None
     started = False
+    configured_task_goal = None
+    configured_tutor_opening = None
     try:
         replay = prior_request(rid, pid)
         if replay is not None:
             emit({'event':'complete','response':replay})
             return
         if data.get('trigger') == 'submission':
-            source = source_payload(data.get('source_id', ''), pid)
+            source_id = data.get('source_id', '')
+            entry = built_in_example(source_id)
+            source = example_payload(entry) if entry else source_payload(source_id, pid)
             question = source.get('question') or {}
             question_image = (core.decode_question_image(data) if 'question_image' in data else question.get('image'))
             student_image = source.get('original')
-            if ('sub_kcs' in source and 'sub_kcs' not in data and isinstance(data.get('task'), str)
-                    and data['task'].split() == question['text'].split()):
-                data['sub_kcs'] = source['sub_kcs']
+            same_task = isinstance(data.get('task'), str) and data['task'].split() == question.get('text', '').split()
+            if same_task:
+                if 'sub_kcs' in source and 'sub_kcs' not in data:
+                    data['sub_kcs'] = source['sub_kcs']
+                if entry and question_image == question.get('image'):
+                    configured_task_goal = entry.get('learning_goal')
+                    original = source['scene']
+                    if (data.get('scene') == original and data.get('original_scene', original) == original
+                            and data.get('sub_kcs') == source.get('sub_kcs')
+                            and not data.get('edits') and not data.get('selected_id')):
+                        configured_tutor_opening = entry.get('tutor_opening')
             sid = 'feedback_' + uuid.uuid4().hex
             store.create_session(sid, pid, data['source_id'])
             data['_server_session_id'] = sid
@@ -339,6 +355,8 @@ def _process_feedback(pid, rid, data, emit, request_started):
                     fast_dialogue_model=core.FAST_DIALOGUE_MODEL, fast_dialogue_effort=core.FAST_DIALOGUE_EFFORT,
                     tutor_conceptual_effort=TUTOR_CONCEPTUAL_EFFORT,
                     task_goal_model=core.TASK_GOAL_MODEL, task_goal_cache_root=store.directory / 'runtime_cache',
+                    configured_task_goal=configured_task_goal,
+                    configured_tutor_opening=configured_tutor_opening,
                     engaging_voice=True,
                     on_tutor_text=lambda text: emit({'event':'preview','text':text}))
                 persistence_started = time.perf_counter()

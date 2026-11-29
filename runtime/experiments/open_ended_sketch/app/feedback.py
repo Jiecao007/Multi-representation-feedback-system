@@ -9,7 +9,7 @@ import time
 import uuid
 
 from agent_api import AgentCalls, AgentError
-from agent_types import AnnotatedEvaluationResult, AnnotatedSubKC, TutorTurn
+from agent_types import AnnotatedEvaluationResult, AnnotatedSubKC, TutorRuntimeTurn, TutorTurn
 from evaluation_agent import (AnnotatedEvaluationError, EvaluationAgent, EVALUATION_EFFORT,
                               evaluation_contract)
 from revision_target import (revision_target_context, record_delivered_revision_target,
@@ -343,7 +343,8 @@ def _public(turn,state,trigger,evaluated,reply_focus):
 
 def handle(data,client,artifact_root,model,question_image=None,dialogue_model='gpt-6-luna',dialogue_effort=None,
            fast_dialogue_model=None,fast_dialogue_effort=None,engaging_voice=False,student_image=None,task_goal_model=None,
-           on_tutor_text=None, *, tutor_conceptual_effort=None, task_goal_cache_root=None):
+           on_tutor_text=None, *, tutor_conceptual_effort=None, task_goal_cache_root=None,
+           configured_task_goal=None, configured_tutor_opening=None):
     trigger=data.get('trigger')
     if trigger not in TRIGGERS:
         raise FeedbackError('Unknown feedback action.')
@@ -366,11 +367,14 @@ def handle(data,client,artifact_root,model,question_image=None,dialogue_model='g
             # Never reuse the original photograph as evidence for a revised drawing.
             state['evaluation_image']=student_image
         if not _has_task_goal(state):
+            configured_goal = configured_task_goal if not (state.get('learning_requirements') or state['goals_configured']) else None
             goal, goal_key, reused_goal = resolve_task_goal(
                 calls, task_goal_cache_root or artifact_root, state['task'], state.get('learning_requirements'),
-                state.get('question_image'), task_goal_model or fast_dialogue_model or dialogue_model)
+                state.get('question_image'), task_goal_model or fast_dialogue_model or dialogue_model,
+                configured_goal=configured_goal)
             state['learning_goal'], state['task_goal_key'] = goal, goal_key
-            calls.save('task_goal_cache.json', dict(key=goal_key, status='reused' if reused_goal else 'generated'))
+            goal_status = 'configured' if configured_goal is not None else ('reused' if reused_goal else 'generated')
+            calls.save('task_goal_cache.json', dict(key=goal_key, status=goal_status))
         before_memory=deepcopy(state['learner_model'])
         annotated = 'sub_kcs' in state['learner_model']
         previous_evaluation = deepcopy(state['learner_model'] if annotated else state.get('last_evaluation'))
@@ -434,8 +438,14 @@ def handle(data,client,artifact_root,model,question_image=None,dialogue_model='g
             if trigger in {'revision','workspace-complete'} else None)
         if trigger=='submission' and context_for_tutor.get('opening_highlight'):
             calls.save('highlight_plan.json',context_for_tutor['opening_highlight'])
-        turn=TutorAgent(calls,tutor_model,effort,conceptual_effort=tutor_conceptual_effort).respond(
-            context_for_tutor,question_image=state.get('question_image'))
+        if (configured_tutor_opening is not None and trigger=='submission'
+                and not state['committed']['explanation'] and not state['goals_configured']
+                and not state.get('learning_requirements') and not context['message'] and context['intent']=='dialogue'):
+            turn=TutorRuntimeTurn.model_validate(configured_tutor_opening).to_tutor_turn()
+            calls.save('tutor_opening.json', dict(status='configured', opening=configured_tutor_opening))
+        else:
+            turn=TutorAgent(calls,tutor_model,effort,conceptual_effort=tutor_conceptual_effort).respond(
+                context_for_tutor,question_image=state.get('question_image'))
         canonical=canonical_tutor(turn,state,initial=trigger=='submission',process=interaction_from_context(context_for_tutor),
             opening_highlight=context_for_tutor.get('opening_highlight'))
         canonical=canonical_core_coverage(canonical,state,initial=trigger=='submission')

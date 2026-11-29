@@ -110,16 +110,19 @@ def _write_goal(path, key, goal):
             temporary.unlink(missing_ok=True)
 
 
-def resolve_task_goal(calls, artifact_root, task, learning_requirements, question_image, model):
+def resolve_task_goal(calls, artifact_root, task, learning_requirements, question_image, model, *, configured_goal=None):
     """Return ``(goal, key, cache_hit)`` from task-only system analysis.
 
-    Successful results persist independently of later Evaluation/Tutor delivery.
+    A server-configured goal bypasses generation for a matching built-in task.
+    Successful generated results persist independently of later Evaluation/Tutor delivery.
     There is one uncached call, no automatic retry, and no student input channel.
     Both thread and file locks serialize the same task across callers/processes.
     """
     context, image = _request(task, learning_requirements, question_image)
     prompt = PROMPT.read_text(encoding='utf-8')
     key = _cache_key(context, image, prompt)
+    if configured_goal is not None:
+        return TaskGoal(goal=configured_goal).goal, key, False
     directory = Path(artifact_root) / 'task_goals'
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / (key + '.json')

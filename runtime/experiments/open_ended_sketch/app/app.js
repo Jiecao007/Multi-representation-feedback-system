@@ -251,6 +251,17 @@ $('exitRevision').onclick=endRevision;
 
 function load(data){clearSubmissionNotice();showQuestion(data);revision++;revisionAuth=null;caseExportRequest=null;interactionLog=[];initialExplanation=null;$('caseExportStatus').textContent='';stop();referenceDraft=null;currentDrawingVersion=1;payload=data;initial=G.copy(data.scene);scene=G.copy(initial);anchors=G.anchors(scene);selected='';highlight.clear();conversation=[];feedbackSession='';committed=null;editEnabled=false;awaitingRevisionReason=false;feedbackTurns=[];editEvents=[];reviewRows=[];editHistory=[];focusIds=[];lastTap=null;$('messages').replaceChildren();$('sceneTitle').textContent=scene.title;$('original').src=data.original;$('submissionPreview').src=data.original;$('submissionPreview').hidden=false;$('previewEmpty').hidden=true;$('previewCaption').textContent=scene.title;$('referenceNotice').hidden=true;$('empty').hidden=true;$('busy').hidden=true;$('learningGoal').textContent='Preparing your goal…';fit();setView(false);draw();updateDraft();$('canvasHint').textContent='Select a part to inspect it · Show replays the matching visual feedback.';$('chatStatus').textContent='A space to explain, explore, and revise.';}
 function point(event){const p=canvas.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform($('sceneRoot').getScreenCTM().inverse());}
+function pointerTarget(event){
+ const target=event.target.closest('[data-id]');
+ if(!target?.classList.contains('object'))return target;
+ const part=object(target.dataset.id);
+ const legacyMirror=part?.id==='mirror'&&payload.record.question_id==='PH_029';
+ if(part?.kind!=='plane_mirror'&&!legacyMirror)return target;
+ // The mirror's rectangular selection area can cover both rays.
+ const lines=document.elementsFromPoint(event.clientX,event.clientY)
+  .map(element=>element.closest('.relation[data-id]')).filter(element=>element&&canvas.contains(element));
+ return lines.find(line=>['forward','backward','both'].includes(relation(line.dataset.id)?.direction))||lines[0]||target;
+}
 function cancelArrow(){
  const pointer=arrowDraft?.pointer;
  arrowDraft=null;
@@ -321,7 +332,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(e.button===0&&e.isPrimary!==false){tapId='';lastTap=null;shadeClick(e);e.preventDefault();}
   return;
  }
- const target=e.target.closest('[data-id]');tapId='';if(!target||uploadBusy)return;
+ const target=pointerTarget(e);tapId='';if(!target||uploadBusy)return;
  selected=target.dataset.id;const o=object(selected),r=relation(selected);
  if((!o&&!r)||!canEdit()){draw();e.preventDefault();return;}
  tapId=selected;const p=point(e),end=target.dataset.endpoint,ps=r&&G.points(scene,r,anchors),control=r&&target.dataset.control!==undefined?G.relationControls(scene,r,anchors).find(h=>h.index===Number(target.dataset.control)):null;

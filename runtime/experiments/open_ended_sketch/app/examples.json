@@ -2,6 +2,7 @@
   {
     "id": "drawedumath-1507569",
     "title": "Math · Graph x ≤ 5 on a number line",
+    "learning_goal": "Draw the solution set for x ≤ 5 on the number line.",
     "run": "examples/drawedumath-1507569",
     "sample": "drawedumath-1507569",
     "sub_kcs": [
@@ -19,11 +20,42 @@
           }
         ]
       }
-    ]
+    ],
+    "tutor_opening": {
+      "feedback": {
+        "text_feedback": "Nice work on the filled endpoint! What does the direction of an inequality’s ray tell us about its solutions?",
+        "visual_feedback": {
+          "visual_action": "highlight",
+          "visual_delivery": "automatic",
+          "focus_ids": [],
+          "acknowledgment_ids": [
+            "closed_point_at_5"
+          ],
+          "mechanism_paths": [],
+          "mechanism_condition": ""
+        }
+      },
+      "control": {
+        "talk_moves": [
+          "recognize_strengths",
+          "invite_elaboration_reasoning"
+        ],
+        "scaffolding_level": "low",
+        "stage": "recognition",
+        "issue_id": "issue:review-0:1",
+        "edit_instruction": "",
+        "next_step": "explain",
+        "question_target": "How the ray direction represents which numbers satisfy a one-sided inequality",
+        "progress": "other",
+        "plan_mode": "invite",
+        "core_concepts_understood": []
+      }
+    }
   },
   {
     "id": "sketchjudge-ph029-ans-02-reconstructed",
     "title": "Physics · Light paths in a dentist’s mirror (PH_029)",
+    "learning_goal": "Draw the light path from the back of the patient’s teeth to the dentist’s eye, reflecting from the plane mirror in Figure B.",
     "scene_title": "Dentist mirror light-path sketch",
     "run": "examples/sketchjudge-ph029-ans-02-reconstructed",
     "sample": "drawing",
@@ -56,6 +88,39 @@
           }
         ]
       }
-    ]
+    ],
+    "tutor_opening": {
+      "feedback": {
+        "text_feedback": "Your two ray segments meet at the mirror. How does light reaching our eyes help us see objects?",
+        "visual_feedback": {
+          "visual_action": "highlight",
+          "visual_delivery": "automatic",
+          "focus_ids": [],
+          "acknowledgment_ids": [
+            "r1",
+            "r2",
+            "r3",
+            "r4"
+          ],
+          "mechanism_paths": [],
+          "mechanism_condition": ""
+        }
+      },
+      "control": {
+        "talk_moves": [
+          "recognize_strengths",
+          "invite_elaboration_reasoning"
+        ],
+        "scaffolding_level": "low",
+        "stage": "recognition",
+        "issue_id": "issue:review-0:1",
+        "edit_instruction": "",
+        "next_step": "explain",
+        "question_target": "KC2 · view: Light reaching an observer’s eye from an object seen in a mirror travels from the object and changes direction at the mirror.",
+        "progress": "other",
+        "plan_mode": "invite",
+        "core_concepts_understood": []
+      }
+    }
   }
 ]
