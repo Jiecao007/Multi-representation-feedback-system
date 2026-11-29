@@ -338,7 +338,8 @@ def _process_feedback(pid, rid, data, emit, request_started):
                     dialogue_model=core.DIALOGUE_MODEL, dialogue_effort=core.DIALOGUE_EFFORT,
                     fast_dialogue_model=core.FAST_DIALOGUE_MODEL, fast_dialogue_effort=core.FAST_DIALOGUE_EFFORT,
                     tutor_conceptual_effort=TUTOR_CONCEPTUAL_EFFORT,
-                    task_goal_model=core.TASK_GOAL_MODEL, engaging_voice=True,
+                    task_goal_model=core.TASK_GOAL_MODEL, task_goal_cache_root=store.directory / 'runtime_cache',
+                    engaging_voice=True,
                     on_tutor_text=lambda text: emit({'event':'preview','text':text}))
                 persistence_started = time.perf_counter()
                 state = deepcopy(core.feedback.SESSIONS[sid]['state'])

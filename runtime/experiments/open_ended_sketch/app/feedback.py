@@ -343,7 +343,7 @@ def _public(turn,state,trigger,evaluated,reply_focus):
 
 def handle(data,client,artifact_root,model,question_image=None,dialogue_model='gpt-6-luna',dialogue_effort=None,
            fast_dialogue_model=None,fast_dialogue_effort=None,engaging_voice=False,student_image=None,task_goal_model=None,
-           on_tutor_text=None, *, tutor_conceptual_effort=None):
+           on_tutor_text=None, *, tutor_conceptual_effort=None, task_goal_cache_root=None):
     trigger=data.get('trigger')
     if trigger not in TRIGGERS:
         raise FeedbackError('Unknown feedback action.')
@@ -367,7 +367,7 @@ def handle(data,client,artifact_root,model,question_image=None,dialogue_model='g
             state['evaluation_image']=student_image
         if not _has_task_goal(state):
             goal, goal_key, reused_goal = resolve_task_goal(
-                calls, artifact_root, state['task'], state.get('learning_requirements'),
+                calls, task_goal_cache_root or artifact_root, state['task'], state.get('learning_requirements'),
                 state.get('question_image'), task_goal_model or fast_dialogue_model or dialogue_model)
             state['learning_goal'], state['task_goal_key'] = goal, goal_key
             calls.save('task_goal_cache.json', dict(key=goal_key, status='reused' if reused_goal else 'generated'))

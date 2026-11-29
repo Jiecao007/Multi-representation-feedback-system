@@ -504,8 +504,21 @@ $('chatStatus').textContent=trigger==='message'?'Thinking with you…':'Reviewin
 try{const subKCs=trigger==='submission'?annotatedSubKCs():undefined;
 const submissionImage=trigger==='workspace-complete'?await SubmissionImage.capture(canvas,payload.record.height/payload.record.width):null;
 if(version!==revision)return;
+const fullRequest=()=>({
+ ...(submissionImage?{submission_image:submissionImage,image_base_drawing_version:currentDrawingVersion}:{}),
+ trigger,session_id:feedbackSession,source_id:payload.record.id,original_scene:initial,scene:candidate.scene,
+ explanation:candidate.explanation,edits:candidate.edits,task:$('task').value,
+ goals:$('goals').value.split('\n').map(s=>s.trim()).filter(Boolean),selected_id:selected,message:text,intent,
+ revision_reason:revisionReason,...(trigger==='submission'?{question_image:questionFigure,sub_kcs:subKCs}:{})
+});
+// Chat reads the committed drawing from the session. Keep the local snapshot for rendering and export.
+const request=trigger==='message'?{trigger,session_id:feedbackSession,selected_id:selected,message:text,intent}:fullRequest();
+if(trigger==='message'&&window.CloudPersistence?.migrateFeedbackRetry){
+ await window.CloudPersistence.migrateFeedbackRetry(request,fullRequest);
+ if(version!==revision)return;
+}
 // Wait for the validated reply so the text and its canvas cue render together.
-const response=await FeedbackStream.request({...(submissionImage?{submission_image:submissionImage,image_base_drawing_version:currentDrawingVersion}:{}),trigger,session_id:feedbackSession,source_id:payload.record.id,original_scene:initial,scene:candidate.scene,explanation:candidate.explanation,edits:candidate.edits,task:$('task').value,goals:$('goals').value.split('\n').map(s=>s.trim()).filter(Boolean),selected_id:selected,message:text,intent,revision_reason:revisionReason,...(trigger==='submission'?{question_image:questionFigure,sub_kcs:subKCs}:{})});
+const response=await FeedbackStream.request(request);
 if(version!==revision)return;feedbackSession=response.session_id;window.CloudPersistence.rememberSession(feedbackSession);if(trigger!=='message')committed=G.copy(candidate);if(studentBubble)studentBubble.interactionEntry.drawing_version=response.drawing_version;const turn={...response,trigger,student:text,revision_reason:revisionReason,submitted_snapshot:G.copy(candidate),at:new Date().toISOString()};feedbackTurns.push(turn);conversation.push({role:'user',content:text||trigger},{role:'assistant',content:response.content});updateFeedbackHeader(response);if(response.response_mode!=='dialogue')fit();feedbackMessage(response,candidate,trigger);$('chatStatus').textContent=awaitingRevisionReason?'Explain why your ideas changed.':response.stage==='complete'?'You can finish here or return with another question.':editEnabled?'Make your changes on the canvas, then select Review changes.':response.stage==='dialogue'?'Ask a further question, or finish here.':'Share your thinking about the diagram.';
 }catch(e){if(version===revision){message(e.message,'assistant',true).interactionEntry.trigger=trigger;if(e.message.includes('session is unavailable')){feedbackSession='';committed=null;editEnabled=false;awaitingRevisionReason=false;}$('chatStatus').textContent='Your previous feedback is unchanged. Please retry.';if(text)$('chatInput').value=text;}}
 finally{chatBusy=false;updateDraft();buttons();}}

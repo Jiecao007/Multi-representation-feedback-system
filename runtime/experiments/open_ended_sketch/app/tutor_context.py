@@ -13,10 +13,15 @@ RELATION_FIELDS = ('id', 'source', 'target', 'direction', 'points', 'verbatim_te
 CONCEPT_OBJECT_FIELDS = ('id', 'label', 'verbatim_text', 'kind', 'members', 'origin', 'rendered_text', 'fill_colors', 'ambiguity')
 CONCEPT_RELATION_FIELDS = ('id', 'source', 'target', 'direction', 'verbatim_text', 'origin', 'ambiguity')
 DRAWING_REFERENCE = re.compile(
-    r'\b(?:draw(?:s|n|ing)?|drew|diagram|figure|picture|sketch|canvas|arrow(?:head)?|ray|dot|endpoint|'
+    r'\b(?:draw(?:s|n|ing)?|drew|diagram|figure|picture|sketch|canvas|arrow(?:head)?|ray|dot|'
     r'tick(?:\s+mark)?|shad(?:e|ed|ing)|highlight|wire|line segment|left|right|clockwise|'
     r'edit|resize|drag|click|connect by name|review changes)\b|'
     r'\b(?:my|your|this|that|these|those)\s+(?:line|part|point|shape|object|connection|work)\b|'
+    # "What does an endpoint mean?" is conceptual. Position, selection and
+    # explicit references to the learner's mark use the full diagram instead.
+    r'\b(?:my|your|this|that|these|those)\s+(?:(?:open|closed|filled)\s+)?endpoints?\b|'
+    r'\b(?:where|which|move|place|put|select|locate)\s+[^.!?]{0,45}\bendpoints?\b|'
+    r'\bendpoints?\s+(?:(?:is|are|lies?|sits?)\s+)?(?:at|on|above|below|near|between)\b|'
     r'\b(?:top|bottom|upper|lower|middle|outer|inner)\s+(?:branch|path|line|column|row|part|point)\b|'
     r'画布|图上|这张图|我的图|你画|我画|箭头|射线|端点|刻度|阴影|高亮|往左|往右|拖动|点击|导线',
     re.IGNORECASE,

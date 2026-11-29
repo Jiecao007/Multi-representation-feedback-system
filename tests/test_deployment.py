@@ -192,6 +192,18 @@ def initial(client):
             'explanation':'My first explanation.','message':'','goals':[],'edits':[],'_request_id':str(uuid.uuid4())}
 
 
+def test_task_goal_is_reused_across_independent_submissions(setup):
+    client, store, _ = setup
+    first = frames(post(client, '/api/feedback', initial(client)))
+    second = frames(post(client, '/api/feedback', initial(client)))
+    assert first['session_id'] != second['session_id']
+    assert second['learning_goal'] == first['learning_goal']
+    assert first['agents_called'] == ['task_goal', 'evaluation', 'tutor']
+    assert second['agents_called'] == ['evaluation', 'tutor']
+    goal_calls = [call for call in store.calls.values() if call['role'] == 'task_goal']
+    assert len(goal_calls) == 1
+
+
 def test_initial_chat_revision_and_server_recovery(setup, caplog):
     client,store,delegate=setup
     data=initial(client)

@@ -4,6 +4,24 @@
  const nativeFetch=root.fetch.bind(root);
  const signOut=document.getElementById('signOut');
  let activeSave, last='', sequence=Date.now();
+ function feedbackKeyPrefix(){return 'feedback-request-'+signOut.dataset.participant+'-';}
+ async function feedbackKey(body){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+  return feedbackKeyPrefix()+Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
+ }
+ async function migrateFeedbackRetry(request,legacyRequest){
+  // Previous chat keys hashed the complete body. Only recreate it if an old
+  // pending request could exist for the signed-in participant.
+  if(!Object.keys(localStorage).some(key=>key.startsWith(feedbackKeyPrefix())))return;
+  const currentKey=await feedbackKey(JSON.stringify(request));
+  if(localStorage.getItem(currentKey))return;
+  const previousKey=await feedbackKey(JSON.stringify(legacyRequest()));
+  const id=localStorage.getItem(previousKey);
+  if(id&&!localStorage.getItem(currentKey)){
+   localStorage.setItem(currentKey,id);
+   localStorage.removeItem(previousKey);
+  }
+ }
  function notice(text){
   let el=document.getElementById('cloudSaveStatus');
   if(!el){el=document.createElement('p');el.id='cloudSaveStatus';el.setAttribute('role','status');document.getElementById('chatStatus').after(el);}
@@ -14,8 +32,7 @@
   let pendingKey;
   if(url==='/api/feedback'&&options?.body){
    const body=JSON.parse(options.body);
-   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(options.body));
-   pendingKey='feedback-request-'+signOut.dataset.participant+'-'+Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
+   pendingKey=await feedbackKey(options.body);
    const rid=localStorage.getItem(pendingKey)||crypto.randomUUID();
    localStorage.setItem(pendingKey,rid);
    body._request_id=rid;options={...options,body:JSON.stringify(body)};
@@ -74,7 +91,7 @@
    document.getElementById('uploadStatus').textContent='This saved session is unavailable. Choose an example or upload a drawing.';
   }
  }
- root.CloudPersistence={flush,rememberSession,resumeFromLink,start(){
+ root.CloudPersistence={flush,rememberSession,resumeFromLink,migrateFeedbackRetry,start(){
   const resume=document.getElementById('continueLastSession');
   resume.addEventListener('click',async()=>{
    if(uploadBusy||chatBusy||figureBusy)return;
