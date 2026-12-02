@@ -6,7 +6,15 @@
   <title>Sign in · Draw to Explore</title>
   <link rel="stylesheet" href="/style.css">
   <style>
-    .sign-in-page { min-height: 100svh; display: grid; place-items: center; padding: 24px; }
+    .sign-in-page {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      height: auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 24px;
+    }
     .sign-in-card { width: min(100%, 440px); padding: clamp(24px, 6vw, 42px); background: white;
       border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 16px 46px #50358012; }
     .sign-in-card h1 { margin: 0; font-size: clamp(28px, 5vw, 36px); line-height: 1.2; }
