@@ -27,23 +27,45 @@
   if(!el){el=document.createElement('p');el.id='cloudSaveStatus';el.setAttribute('role','status');document.getElementById('chatStatus').after(el);}
   el.textContent=text;
  }
+ async function observeFeedback(response,key,rid){
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer='',queued=false;
+  try{
+   while(true){
+    const {value,done}=await reader.read();
+    if(done)return;
+    buffer+=decoder.decode(value,{stream:true});
+    let newline;
+    while((newline=buffer.indexOf('\n'))>=0){
+     const line=buffer.slice(0,newline);buffer=buffer.slice(newline+1);
+     if(!line.trim())continue;
+     const event=JSON.parse(line);
+     if(localStorage.getItem(key)!==rid)return;
+     if(event.event==='queued')queued=true;
+     if(queued&&typeof chatBusy!=='undefined'&&chatBusy){
+      if(event.event==='queued')document.getElementById('chatStatus').textContent='Your request is saved and waiting for feedback.';
+      if(event.event==='processing')document.getElementById('chatStatus').textContent='Preparing your feedback…';
+     }
+     // Keep the token through a disconnected or incomplete stream so a retry
+     // can attach to the same job or replay its committed result.
+     if(event.event==='complete'||(event.event==='error'&&event.may_retry===true))localStorage.removeItem(key);
+    }
+   }
+  }finally{reader.cancel().catch(()=>{});reader.releaseLock();}
+ }
  root.fetch=async function(input,options){
   const url=typeof input==='string'?input:input.url;
-  let pendingKey;
+  let pendingKey,rid;
   if(url==='/api/feedback'&&options?.body){
    const body=JSON.parse(options.body);
    pendingKey=await feedbackKey(options.body);
-   const rid=localStorage.getItem(pendingKey)||crypto.randomUUID();
+   rid=localStorage.getItem(pendingKey)||crypto.randomUUID();
    localStorage.setItem(pendingKey,rid);
    body._request_id=rid;options={...options,body:JSON.stringify(body)};
   }
   const response=await nativeFetch(input,options);
-  if(pendingKey){
-   response.clone().text().then(text=>{
-    // Only an explicit completed delivery clears the recovery token. A lost
-    // connection can replay the same result without paying for generation again.
-    if(text.split('\n').some(line=>{try{const e=JSON.parse(line);return e.event==='complete'||(e.event==='error'&&e.may_retry===true);}catch{return false;}}))localStorage.removeItem(pendingKey);
-   }).catch(()=>{});
+  if(pendingKey&&response.headers.get('Content-Type')?.includes('application/x-ndjson')){
+   observeFeedback(response.clone(),pendingKey,rid).catch(()=>{});
   }
   return response;
  };

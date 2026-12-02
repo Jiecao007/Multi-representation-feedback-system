@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+from threading import BoundedSemaphore
 from urllib.parse import quote
 
 import httpx
@@ -24,7 +25,7 @@ class BusyError(ValueError):
 
 
 class Store:
-    def __init__(self):
+    def __init__(self, *, connection_limit=12):
         self.dsn = os.environ['DATABASE_URL']
         self.url = os.environ['SUPABASE_URL'].rstrip('/')
         self.key = os.environ['SUPABASE_SERVICE_ROLE_KEY']
@@ -35,6 +36,7 @@ class Store:
         self.manifest['deployment_commit'] = os.getenv('RENDER_GIT_COMMIT', 'local')
         self.http = httpx.Client(timeout=60, headers={'apikey': self.key, 'Authorization': 'Bearer ' + self.key})
         self._active_connection = ContextVar('active_store_connection', default=None)
+        self._connection_slots = BoundedSemaphore(connection_limit)
 
     def close(self):
         self.http.close()
@@ -45,7 +47,9 @@ class Store:
         if active is not None:
             yield active
             return
-        with psycopg.connect(self.dsn, connect_timeout=10, autocommit=True, row_factory=dict_row) as connection:
+        with self._connection_slots, psycopg.connect(
+            self.dsn, connect_timeout=10, autocommit=True, row_factory=dict_row
+        ) as connection:
             yield connection
 
     @contextmanager
@@ -157,6 +161,11 @@ class Store:
 
     def owns_session(self, sid, pid):
         return self.query('select 1 from research.sessions where id=%s and participant_id=%s', (sid, pid), one=True) is not None
+
+    def browser_version(self, sid, pid):
+        row = self.query("select (state->>'version')::integer as version from research.sessions where id=%s and participant_id=%s",
+                         (sid, pid), one=True)
+        return row['version'] if row else None
 
     def feedback_session(self, sid, pid):
         result = self.query('select state,pending_evaluation from research.sessions where id=%s and participant_id=%s',

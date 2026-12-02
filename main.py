@@ -9,7 +9,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import queue
 import sys
 import threading
 import time
@@ -28,11 +27,14 @@ load_dotenv(HERE / '.env', override=False, interpolate=False)
 RUNTIME = HERE / 'runtime/experiments/open_ended_sketch'
 sys.path[:0] = [str(RUNTIME / 'app'), str(RUNTIME)]
 import server as core
+from feedback_queue import FeedbackInProgress, FeedbackQueue, FeedbackQueueFull
 from recording import RecordingClient, recover_journal, safe_error, journal
 from storage import Store, BusyError
 
 store = None
-slots = threading.BoundedSemaphore(4)
+FEEDBACK_WORKERS = int(os.getenv('FEEDBACK_WORKERS', '8'))
+FEEDBACK_CAPACITY = int(os.getenv('FEEDBACK_CAPACITY', '64'))
+DB_CONNECTION_LIMIT = int(os.getenv('DB_CONNECTION_LIMIT', '12'))
 feedback_log = logging.getLogger('uvicorn.error')
 TUTOR_CONCEPTUAL_EFFORT = os.getenv('TUTOR_CONCEPTUAL_EFFORT', 'none')
 STATIC = {'index.html','style.css','app.js','case_export.js','geometry.js','workflow.js','editor.js',
@@ -44,7 +46,9 @@ async def lifespan(app):
     global store
     if len(os.environ.get('COOKIE_SECRET', '')) < 32:
         raise RuntimeError('Set COOKIE_SECRET to at least 32 random characters.')
-    store = Store()
+    if not 1 <= FEEDBACK_WORKERS <= FEEDBACK_CAPACITY or FEEDBACK_WORKERS >= DB_CONNECTION_LIMIT:
+        raise RuntimeError('Set FEEDBACK_WORKERS within FEEDBACK_CAPACITY and leave database connections for web requests.')
+    store = Store(connection_limit=DB_CONNECTION_LIMIT)
     store.query('select display_name from research.learner_models limit 0')
     core.ARTIFACTS = store.directory / 'runtime_cache'
     core.ARTIFACTS.mkdir(exist_ok=True)
@@ -58,8 +62,13 @@ async def lifespan(app):
     manifest = json.loads((HERE / 'runtime_manifest.json').read_text())
     for entry in built_in_examples():
         store.task(entry, example_payload(entry), manifest)
-    yield
-    store.close()
+    app.state.feedback_queue = FeedbackQueue(store.directory, run_feedback,
+                                             workers=FEEDBACK_WORKERS, capacity=FEEDBACK_CAPACITY)
+    try:
+        yield
+    finally:
+        await run_in_threadpool(app.state.feedback_queue.close)
+        store.close()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -277,17 +286,12 @@ def prior_request(rid, pid):
 
 
 def run_feedback(pid, rid, data, emit):
-    if not slots.acquire(blocking=False):
-        emit({'event':'error','error':'The service is busy. Please wait and try again.'})
-        return
     request_started = time.perf_counter()
     try:
         with store.reuse_connection():
             _process_feedback(pid, rid, data, emit, request_started)
     except Exception:
         emit({'event':'error','error':'The feedback service could not load your session. Please try again.'})
-    finally:
-        slots.release()
 
 
 def _process_feedback(pid, rid, data, emit, request_started):
@@ -406,20 +410,17 @@ def _process_feedback(pid, rid, data, emit, request_started):
 async def feedback(request: Request):
     data = await body(request)
     rid = str(uuid.UUID(data.pop('_request_id', str(uuid.uuid4()))))
-    events = queue.Queue()
-    def work():
-        try:
-            run_feedback(request.state.pid, rid, data, events.put)
-        finally:
-            events.put(None)
-    # This worker commits results even if the browser disconnects.
-    threading.Thread(target=work, daemon=True).start()
+    try:
+        job = await run_in_threadpool(request.app.state.feedback_queue.submit, request.state.pid, rid, data)
+    except FeedbackQueueFull as exc:
+        return JSONResponse({'error':str(exc)}, status_code=503, headers={'Retry-After':'10'})
+    except FeedbackInProgress as exc:
+        return JSONResponse({'error':str(exc)}, status_code=409)
+
     async def stream():
-        while True:
-            event = await run_in_threadpool(events.get)
-            if event is None:
-                return
+        async for event in job.events():
             yield json.dumps(event, ensure_ascii=False) + '\n'
+
     return StreamingResponse(stream(), media_type='application/x-ndjson', headers={'X-Accel-Buffering':'no'})
 
 
@@ -449,17 +450,20 @@ async def browser_case(request: Request):
     def save():
         case = data['case']
         sid = case.get('feedback_session', '')
-        row = owned(sid, request.state.pid)
-        # Client snapshots never roll the authoritative backend state backward.
-        if (case.get('feedback_turns') or [{}])[-1].get('version') != row['state']['version']:
-            return {'saved':False, 'reason':'stale browser version'}
-        store.save_browser(sid, int(data['sequence']), case)
-        for event in case.get('current_draft', {}).get('edits', []):
-            key = hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest()
-            store.event(sid, key, 'edit', event)
-        for entry in case.get('interaction_log', []):
-            key = hashlib.sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest()
-            store.event(sid, key, 'browser-interaction', entry)
+        with store.reuse_connection():
+            version = store.browser_version(sid, request.state.pid)
+            if version is None:
+                raise ValueError('This session is unavailable.')
+            # Client snapshots never roll the authoritative backend state backward.
+            if (case.get('feedback_turns') or [{}])[-1].get('version') != version:
+                return {'saved':False, 'reason':'stale browser version'}
+            store.save_browser(sid, int(data['sequence']), case)
+            for event in case.get('current_draft', {}).get('edits', []):
+                key = hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest()
+                store.event(sid, key, 'edit', event)
+            for entry in case.get('interaction_log', []):
+                key = hashlib.sha256(json.dumps(entry, sort_keys=True).encode()).hexdigest()
+                store.event(sid, key, 'browser-interaction', entry)
         return {'saved':True}
     return await run_in_threadpool(save)
 

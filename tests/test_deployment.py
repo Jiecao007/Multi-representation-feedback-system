@@ -1,4 +1,5 @@
 """Offline behavior checks. No Supabase project or model credentials required."""
+import asyncio
 import base64
 from contextlib import nullcontext
 from contextvars import ContextVar
@@ -9,6 +10,7 @@ import logging
 import os
 from pathlib import Path
 import sys
+from threading import BoundedSemaphore, Event, Lock
 from types import SimpleNamespace
 import uuid
 
@@ -18,7 +20,8 @@ import pytest
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 import main
-from recording import RecordingClient, recover_journal, safe_error
+from feedback_queue import FeedbackInProgress, FeedbackQueue, FeedbackQueueFull
+from recording import RecordingClient, journal, recover_journal, safe_error
 from storage import Store
 import storage
 from fastapi.testclient import TestClient
@@ -56,6 +59,9 @@ class FakeStore:
         return deepcopy(row) if row and row['participant_id'] == pid else None
     def owns_session(self, sid, pid):
         return self.sessions.get(sid, {}).get('participant_id') == pid
+    def browser_version(self, sid, pid):
+        row = self.session(sid, pid)
+        return (row['state'] or {}).get('version') if row else None
     def feedback_session(self, sid, pid):
         if not self.owns_session(sid, pid):
             return None
@@ -65,6 +71,8 @@ class FakeStore:
         rows = [r for r in self.sessions.values() if r['participant_id']==pid and r['state']]
         return {'id':rows[-1]['id']} if rows else None
     def query(self, sql, args=(), *, one=False):
+        if sql == 'select 1':
+            return [{'result':1}]
         if 'join research.sessions' in sql:
             row = self.requests.get(args[0])
             return deepcopy(row) if row and self.session(row['session_id'],args[1]) else None
@@ -160,12 +168,15 @@ def setup(tmp_path, monkeypatch):
     store=FakeStore(tmp_path)
     delegate=Delegate()
     monkeypatch.setattr(main,'store',store)
+    feedback_queue = main.FeedbackQueue(tmp_path, main.run_feedback, workers=8, capacity=64)
+    monkeypatch.setattr(main.app.state, 'feedback_queue', feedback_queue, raising=False)
     monkeypatch.setattr(main.core,'client',lambda:delegate)
     main.core.feedback.SESSIONS.clear()
     client=TestClient(main.app)
     sign_in(client)
     yield client,store,delegate
     client.close()
+    feedback_queue.close()
 
 
 def post(client,path,data):
@@ -295,6 +306,118 @@ def test_same_request_replays_without_another_agent_call(setup):
     again=frames(post(client,'/api/feedback',data))
     assert again==first and delegate.count==count
     assert len(store.sessions)==1
+
+
+def test_fifty_participants_submit_while_the_workspace_remains_responsive(setup, monkeypatch):
+    client, store, delegate = setup
+    draft_request = initial(client)
+    saved = frames(post(client, '/api/feedback', draft_request))
+    draft = {'feedback_session':saved['session_id'], 'feedback_turns':[saved],
+             'current_draft':{'explanation':'A draft saved during the burst.'}}
+    cookie = 'research_participant=' + client.cookies['research_participant']
+    templates = [initial(client), initial(client, 'sketchjudge-ph029-ans-02-reconstructed')]
+    release, lock = Event(), Lock()
+    active = peak = 0
+    original_parse = delegate.parse
+
+    def held_parse(**kwargs):
+        nonlocal active, peak
+        with lock:
+            active += 1
+            peak = max(peak, active)
+        try:
+            assert release.wait(15), 'Timed out waiting for the HTTP load checks'
+            return original_parse(**kwargs)
+        finally:
+            with lock:
+                active -= 1
+
+    monkeypatch.setattr(delegate, 'parse', held_parse)
+    queued = main.app.state.feedback_queue.directory
+
+    async def burst():
+        transport = httpx.ASGITransport(app=main.app)
+        async with httpx.AsyncClient(transport=transport, base_url='http://testserver',
+                                     headers={'Origin':'http://testserver'}) as web:
+            submissions = []
+            for number in range(50):
+                pid, rid = str(uuid.uuid4()), str(uuid.uuid4())
+                store.participant(pid, f'Load test {number + 1}')
+                credentials = {'Cookie':'research_participant=' + main.sign(pid + '.named')}
+                data = {**templates[number % 2], '_request_id':rid, 'explanation':f'Load test answer {number + 1}'}
+                submissions.append((pid, credentials, data))
+            tasks = [asyncio.create_task(web.post('/api/feedback', headers=headers, json=data))
+                     for _, headers, data in submissions]
+            try:
+                async with asyncio.timeout(10):
+                    while len(list(queued.glob('*.json'))) != 50 or active != 8:
+                        await asyncio.sleep(0.01)
+                    assert (await web.get('/health')).json() == {'status':'ok'}
+                    assert (await web.post('/login', data={'name':'Another participant'})).status_code == 303
+                    saved_draft = await web.post('/api/browser-case', headers={'Cookie':cookie},
+                                                 json={'case':draft, 'sequence':10})
+                    assert saved_draft.json() == {'saved':True}
+                    _, headers, data = submissions[0]
+                    tasks.append(asyncio.create_task(web.post('/api/feedback', headers=headers, json=data)))
+            finally:
+                release.set()
+            responses = await asyncio.wait_for(asyncio.gather(*tasks), timeout=30)
+            assert any('"event": "queued"' in response.text for response in responses)
+            replies = [frames(response) for response in responses]
+            assert replies[-1] == replies[0]
+            assert len({reply['session_id'] for reply in replies[:-1]}) == 50
+            for (pid, _, data), reply in zip(submissions, replies):
+                assert store.sessions[reply['session_id']]['participant_id'] == pid
+                assert store.requests[data['_request_id']]['status'] == 'completed'
+                roles = [call['role'] for call in store.calls.values() if call['request_id'] == data['_request_id']]
+                assert roles == ['evaluation', 'tutor']
+
+    asyncio.run(burst())
+    assert peak == 8
+    assert not list(queued.glob('*.json'))
+    assert store.sessions[saved['session_id']]['browser_case'] == draft
+
+
+def test_feedback_queue_recovers_pending_jobs_and_reuses_active_requests(tmp_path):
+    directory = tmp_path / 'feedback_queue'
+    rid, other_rid = str(uuid.uuid4()), str(uuid.uuid4())
+    data = {'trigger':'message', 'session_id':'session-one', 'message':'A queued message'}
+    journal(directory / f'{rid}.json', {'pid':'owner', 'data':data})
+    processing, release = Event(), Event()
+    calls = []
+
+    def process(pid, rid, data, emit):
+        processing.set()
+        assert release.wait(5)
+        calls.append((pid, rid, data))
+        emit({'event':'complete', 'response':{'content':'Restored reply'}})
+
+    queue = FeedbackQueue(tmp_path, process, workers=1, capacity=1)
+    try:
+        assert processing.wait(5)
+        job = queue.submit('owner', rid, data)
+        assert queue.submit('owner', rid, data) is job
+        with pytest.raises(ValueError, match='unavailable'):
+            queue.submit('another owner', rid, data)
+        with pytest.raises(FeedbackInProgress):
+            queue.submit('owner', other_rid, data)
+        with pytest.raises(FeedbackQueueFull):
+            queue.submit('another owner', other_rid, data)
+
+        async def disconnect_and_reattach():
+            stream = job.events()
+            assert await anext(stream) == {'event':'processing'}
+            await stream.aclose()
+            release.set()
+            return [event async for event in job.events()]
+
+        events = asyncio.run(disconnect_and_reattach())
+        assert events[-1] == {'event':'complete', 'response':{'content':'Restored reply'}}
+        assert calls == [('owner', rid, data)]
+        assert not list(directory.glob('*.json'))
+    finally:
+        release.set()
+        queue.close()
 
 
 def test_uploaded_drawing_records_transformation_and_ownership(setup,monkeypatch):
@@ -549,6 +672,7 @@ def test_feedback_storage_reuses_lock_connection_and_batches_archive(tmp_path, m
     store = Store.__new__(Store)
     store.dsn = 'test'
     store._active_connection = ContextVar('test_active_connection', default=None)
+    store._connection_slots = BoundedSemaphore(1)
     connections = []
     calls = []
 

@@ -34,3 +34,16 @@ reasoning by default and skips the reasoning pass for eligible conceptual
 dialogue. Set `TUTOR_CONCEPTUAL_EFFORT=low` to use the default effort in those
 turns. Tutor chat logs include model request duration and reasoning tokens.
 The Evaluation Agent's structured learner model is saved with the submission.
+
+## Concurrent feedback
+
+The single Render worker accepts up to 64 running and waiting feedback requests
+by default, with up to eight processing at a time. Accepted requests are saved on
+the persistent disk. If the connection drops, retrying the same request ID can
+reattach to its queued job or replay its saved reply.
+
+The defaults are `FEEDBACK_CAPACITY=64`, `FEEDBACK_WORKERS=8`, and
+`DB_CONNECTION_LIMIT=12`. Keep the database connection limit above the worker
+count and within the available Supabase session pool. Before a study session,
+measure response times at the expected load with the actual model provider.
+See [validation notes](VALIDATION.md#2026-12-01--50-人集中提交) for the local burst tests.
